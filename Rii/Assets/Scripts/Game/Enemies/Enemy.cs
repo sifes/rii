@@ -13,8 +13,11 @@ namespace Rii.Game.Enemies
     {
         private const float BodyScale = 0.45f;
 
+        private readonly SlowEffect _slow = new SlowEffect();
+
         private RouteFollower _follower;
         private Health _health;
+        private SpriteRenderer _body;
 
         /// <summary>Спрацьовує один раз, коли ворог дійшов до кінця маршруту.</summary>
         public event Action<Enemy> ReachedCore;
@@ -36,6 +39,8 @@ namespace Rii.Game.Enemies
         /// <summary>false, якщо ворога вбито або він уже дійшов до Ядра.</summary>
         public bool IsAlive => !_health.IsDead && !_follower.ReachedEnd;
 
+        public bool IsSlowed => _slow.IsActive;
+
         public void Init(EnemyConfig config, IReadOnlyList<Vector2Int> path, ShapeFactory shapes)
         {
             Config = config;
@@ -44,7 +49,7 @@ namespace Rii.Game.Enemies
             transform.localPosition = _follower.Position;
 
             var sprite = config.Sprite != null ? config.Sprite : shapes.Circle;
-            SpriteObjects.Create(transform, "Body", sprite, Palette.Swarm, SortingOrders.Enemies, Vector2.zero, BodyScale);
+            _body = SpriteObjects.Create(transform, "Body", sprite, Palette.Swarm, SortingOrders.Enemies, Vector2.zero, BodyScale);
 
             var bar = new GameObject("HpBar");
             bar.transform.SetParent(transform, false);
@@ -70,18 +75,29 @@ namespace Rii.Game.Enemies
                 Died?.Invoke(this);
         }
 
+        /// <summary>Сповільнює на час; повторне сповільнення лише поновлює таймер.</summary>
+        /// <param name="slow">Частка швидкості, яку ворог втрачає.</param>
+        public void ApplySlow(float slow, float seconds)
+        {
+            _slow.Apply(slow, seconds);
+            UpdateColor();
+        }
+
         public void Tick(float deltaTime)
         {
             // Вбитий ворог існує до кінця кадру, але вже не може дійти до Ядра.
             if (!IsAlive)
                 return;
 
-            _follower.Advance(Config.Speed * deltaTime);
+            _follower.Advance(Config.Speed * _slow.Advance(deltaTime));
+            UpdateColor();
             transform.localPosition = _follower.Position;
 
             if (_follower.ReachedEnd)
                 ReachedCore?.Invoke(this);
         }
+
+        private void UpdateColor() => _body.color = IsSlowed ? Palette.SwarmSlowed : Palette.Swarm;
 
         private void Update()
         {

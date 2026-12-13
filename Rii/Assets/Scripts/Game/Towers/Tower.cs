@@ -1,3 +1,4 @@
+using Rii.Economy;
 using Rii.Game.Config;
 using Rii.Game.Enemies;
 using Rii.Game.Visual;
@@ -20,12 +21,15 @@ namespace Rii.Game.Towers
         public Vector2Int Cell { get; private set; }
         protected Vector2 Position { get; private set; }
         protected EnemyRegistry Enemies { get; private set; }
+        protected Wallet Wallet { get; private set; }
 
-        public void Init(TowerConfig config, Vector2Int cell, EnemyRegistry enemies, ShapeFactory shapes)
+        public void Init(TowerConfig config, Vector2Int cell, EnemyRegistry enemies, Wallet wallet,
+            ShapeFactory shapes)
         {
             Config = config;
             Cell = cell;
             Enemies = enemies;
+            Wallet = wallet;
             Position = CellMath.CellCenter(cell);
             transform.localPosition = Position;
 

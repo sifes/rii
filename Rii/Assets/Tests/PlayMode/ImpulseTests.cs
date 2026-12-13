@@ -121,15 +121,6 @@ namespace Rii.Tests.PlayMode
             return (ImpulseTower)tower;
         }
 
-        /// <summary>Біт на прямому маршруті, за x клітинок від входу.</summary>
-        private Enemy BitAt(float x)
-        {
-            var bit = SpawnBit();
-            bit.Tick(x / bit.Config.Speed);
-            Assert.That(bit.Position.x, Is.EqualTo(x).Within(1e-3f));
-            return bit;
-        }
-
         private static float HealthOf(Enemy enemy) => enemy.HpBar.Fraction * enemy.Config.Health;
     }
 }

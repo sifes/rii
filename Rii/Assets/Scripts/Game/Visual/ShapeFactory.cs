@@ -51,6 +51,8 @@ namespace Rii.Game.Visual
                 var radius = Mathf.Sqrt(u * u + v * v);
                 return Mathf.Max(Edge(0.5f - radius) * Edge(radius - 0.34f), Edge(0.18f - radius));
             });
+            Hourglass = Create("Hourglass", (u, v) => Edge(Mathf.Abs(v) * 0.95f + 0.04f - Mathf.Abs(u)));
+            Cross = Create("Cross", (u, v) => Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)) <= 0.2f ? 1f : 0f);
         }
 
         public Sprite Square { get; }
@@ -67,6 +69,12 @@ namespace Rii.Game.Visual
         /// <summary>Кільце з точкою в центрі — силует Імпульсу.</summary>
         public Sprite Target { get; }
 
+        /// <summary>Пісочний годинник — силует Лага.</summary>
+        public Sprite Hourglass { get; }
+
+        /// <summary>Товстий хрест — силует Майнера.</summary>
+        public Sprite Cross { get; }
+
         /// <summary>Тимчасовий силует вежі, щоб типи різнилися без кольору.</summary>
         public Sprite ForTower(TowerKind kind)
         {
@@ -74,7 +82,9 @@ namespace Rii.Game.Visual
             {
                 case TowerKind.Laser: return Square;
                 case TowerKind.Impulse: return Target;
-                default: throw new ArgumentOutOfRangeException(nameof(kind), kind, "Для цієї вежі немає фігури");
+                case TowerKind.Lag: return Hourglass;
+                case TowerKind.Miner: return Cross;
+                default: throw new ArgumentOutOfRangeException(nameof(kind), kind, "Невідома вежа");
             }
         }
 
