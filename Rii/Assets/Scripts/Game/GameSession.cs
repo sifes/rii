@@ -36,6 +36,7 @@ namespace Rii.Game
         public CellHighlighter Highlighter { get; private set; }
         public RoutePreview RoutePreview { get; private set; }
         public TowerBuilder TowerBuilder { get; private set; }
+        public RangeIndicator RangeIndicator { get; private set; }
         public EnemyRegistry Enemies { get; private set; }
         public EnemySpawner Spawner { get; private set; }
 
@@ -73,6 +74,7 @@ namespace Rii.Game
             Wallet = new Wallet(level.StartGold);
             Lives = new CoreLives(level.CoreLives);
             Events = new GameEvents();
+            Enemies = new EnemyRegistry();
             _shapes = new ShapeFactory();
 
             GridView = CreateChild<GridView>("Grid");
@@ -85,12 +87,13 @@ namespace Rii.Game
             RoutePreview.Init(_shapes);
 
             TowerBuilder = CreateChild<TowerBuilder>("Towers");
-            TowerBuilder.Init(Grid, Wallet, Events, _shapes, Highlighter, laser);
+            TowerBuilder.Init(Grid, Wallet, Events, Enemies, _shapes, Highlighter, laser);
 
-            Enemies = new EnemyRegistry();
+            RangeIndicator = CreateChild<RangeIndicator>("RangeIndicator");
+            RangeIndicator.Init(Highlighter, TowerBuilder, _shapes);
+
             Spawner = CreateChild<EnemySpawner>("Enemies");
-            Spawner.Init(Grid, Lives, Enemies, _shapes);
-            TowerBuilder.SetEnemyCellsSource(Enemies.OccupiedCells);
+            Spawner.Init(Grid, Wallet, Lives, Events, Enemies, _shapes);
 
             CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, () => SpawnTestBit());
 

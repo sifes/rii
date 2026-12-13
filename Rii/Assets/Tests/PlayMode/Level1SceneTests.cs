@@ -58,7 +58,7 @@ namespace Rii.Tests.PlayMode
 
             Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
             Assert.That(_session.Grid.IsBlocked(cell), Is.True);
-            Assert.That(_session.TowerBuilder.TowerCount, Is.EqualTo(1));
+            Assert.That(_session.TowerBuilder.Towers, Has.Count.EqualTo(1));
             Assert.That(_session.Route, Is.Not.Null);
             Assert.That(_session.Route, Has.No.Member(cell));
         }

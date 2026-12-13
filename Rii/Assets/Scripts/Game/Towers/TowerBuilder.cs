@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using Rii.Economy;
 using Rii.Game.Config;
+using Rii.Game.Enemies;
 using Rii.Game.Grid;
 using Rii.Game.Visual;
 using Rii.Grid;
@@ -17,38 +17,34 @@ namespace Rii.Game.Towers
     /// </summary>
     public sealed class TowerBuilder : MonoBehaviour
     {
-        private const float TowerScale = 0.72f;
-        private static readonly Vector2Int[] NoEnemies = Array.Empty<Vector2Int>();
+        private readonly Dictionary<Vector2Int, LaserTower> _towers = new Dictionary<Vector2Int, LaserTower>();
 
         private GridMap _grid;
         private Wallet _wallet;
         private GameEvents _events;
+        private EnemyRegistry _enemies;
         private ShapeFactory _shapes;
         private CellHighlighter _highlighter;
         private TowerConfig _selected;
-        private Func<IReadOnlyCollection<Vector2Int>> _enemyCells = () => NoEnemies;
 
-        public int TowerCount { get; private set; }
+        public IReadOnlyCollection<LaserTower> Towers => _towers.Values;
 
-        public void Init(GridMap grid, Wallet wallet, GameEvents events, ShapeFactory shapes,
-            CellHighlighter highlighter, TowerConfig selected)
+        public void Init(GridMap grid, Wallet wallet, GameEvents events, EnemyRegistry enemies,
+            ShapeFactory shapes, CellHighlighter highlighter, TowerConfig selected)
         {
             _grid = grid;
             _wallet = wallet;
             _events = events;
+            _enemies = enemies;
             _shapes = shapes;
             _highlighter = highlighter;
             _selected = selected;
             _highlighter.CanAct = CanPlace;
         }
 
-        /// <summary>Звідки брати клітинки, зайняті ворогами.</summary>
-        public void SetEnemyCellsSource(Func<IReadOnlyCollection<Vector2Int>> source)
-        {
-            _enemyCells = source ?? (() => NoEnemies);
-        }
+        public bool TryGetTower(Vector2Int cell, out LaserTower tower) => _towers.TryGetValue(cell, out tower);
 
-        public PlacementResult Check(Vector2Int cell) => PlacementRules.Check(_grid, cell, _enemyCells());
+        public PlacementResult Check(Vector2Int cell) => PlacementRules.Check(_grid, cell, _enemies.OccupiedCells());
 
         public bool CanPlace(Vector2Int cell) =>
             _wallet.CanAfford(_selected.Cost) && Check(cell) == PlacementResult.Ok;
@@ -60,10 +56,12 @@ namespace Rii.Game.Towers
                 return false;
 
             _grid.SetBlocked(cell, true);
-            var sprite = _selected.Sprite != null ? _selected.Sprite : _shapes.Square;
-            SpriteObjects.Create(transform, $"{_selected.Kind} {cell.x},{cell.y}", sprite,
-                Palette.Player, SortingOrders.Towers, CellMath.CellCenter(cell), TowerScale);
-            TowerCount++;
+
+            var go = new GameObject($"{_selected.Kind} {cell.x},{cell.y}");
+            go.transform.SetParent(transform, false);
+            var tower = go.AddComponent<LaserTower>();
+            tower.Init(_selected, cell, _enemies, _shapes);
+            _towers.Add(cell, tower);
 
             _events.RaiseTowerPlaced(cell, _selected.Kind);
             return true;

@@ -7,42 +7,63 @@ using UnityEngine;
 
 namespace Rii.Game.Enemies
 {
-    /// <summary>Випускає ворогів на вході й прибирає тих, хто дійшов до Ядра.</summary>
+    /// <summary>
+    /// Випускає ворогів на вході й прибирає їх: за вбитого дає нагороду,
+    /// а той, хто дійшов до Ядра, забирає життя.
+    /// </summary>
     public sealed class EnemySpawner : MonoBehaviour
     {
-        private const float EnemyScale = 0.45f;
-
         private GridMap _grid;
+        private Wallet _wallet;
         private CoreLives _lives;
+        private GameEvents _events;
         private EnemyRegistry _registry;
         private ShapeFactory _shapes;
 
-        public void Init(GridMap grid, CoreLives lives, EnemyRegistry registry, ShapeFactory shapes)
+        public void Init(GridMap grid, Wallet wallet, CoreLives lives, GameEvents events,
+            EnemyRegistry registry, ShapeFactory shapes)
         {
             _grid = grid;
+            _wallet = wallet;
             _lives = lives;
+            _events = events;
             _registry = registry;
             _shapes = shapes;
         }
 
         public Enemy Spawn(EnemyConfig config)
         {
-            var sprite = config.Sprite != null ? config.Sprite : _shapes.Circle;
-            var body = SpriteObjects.Create(transform, config.name, sprite, Palette.Swarm,
-                SortingOrders.Enemies, CellMath.CellCenter(_grid.Entrance), EnemyScale);
+            var go = new GameObject(config.name);
+            go.transform.SetParent(transform, false);
 
-            var enemy = body.gameObject.AddComponent<Enemy>();
-            enemy.Init(config, Pathfinder.FindPath(_grid, _grid.Entrance, _grid.Core));
+            var enemy = go.AddComponent<Enemy>();
+            enemy.Init(config, Pathfinder.FindPath(_grid, _grid.Entrance, _grid.Core), _shapes);
+            enemy.Damaged += _events.RaiseEnemyDamaged;
+            enemy.Died += OnDied;
             enemy.ReachedCore += OnReachedCore;
             _registry.Add(enemy);
             return enemy;
         }
 
+        private void OnDied(Enemy enemy)
+        {
+            Despawn(enemy);
+            _wallet.Add(enemy.Config.Reward);
+            _events.RaiseEnemyKilled(CellMath.CellAt(enemy.Position));
+        }
+
         private void OnReachedCore(Enemy enemy)
         {
+            Despawn(enemy);
+            _lives.Lose(enemy.Config.CoreDamage);
+        }
+
+        private void Despawn(Enemy enemy)
+        {
+            enemy.Damaged -= _events.RaiseEnemyDamaged;
+            enemy.Died -= OnDied;
             enemy.ReachedCore -= OnReachedCore;
             _registry.Remove(enemy);
-            _lives.Lose(enemy.Config.CoreDamage);
             Destroy(enemy.gameObject);
         }
     }
