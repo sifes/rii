@@ -42,7 +42,7 @@ namespace Rii.Game.Towers
             _highlighter.CanAct = CanPlace;
         }
 
-        /// <summary>Звідки брати клітинки ворогів; підключиться на кроці 5.</summary>
+        /// <summary>Звідки брати клітинки, зайняті ворогами.</summary>
         public void SetEnemyCellsSource(Func<IReadOnlyCollection<Vector2Int>> source)
         {
             _enemyCells = source ?? (() => NoEnemies);
@@ -60,7 +60,8 @@ namespace Rii.Game.Towers
                 return false;
 
             _grid.SetBlocked(cell, true);
-            SpriteObjects.Create(transform, $"{_selected.Kind} {cell.x},{cell.y}", _shapes.Square,
+            var sprite = _selected.Sprite != null ? _selected.Sprite : _shapes.Square;
+            SpriteObjects.Create(transform, $"{_selected.Kind} {cell.x},{cell.y}", sprite,
                 Palette.Player, SortingOrders.Towers, CellMath.CellCenter(cell), TowerScale);
             TowerCount++;
 

@@ -21,6 +21,7 @@ namespace Rii.EditorTools
         private const string ScenePath = ScenesFolder + "/Level1_Gateway.unity";
         private const string LevelAssetPath = DataFolder + "/Level1_Gateway.asset";
         private const string LaserAssetPath = DataFolder + "/Tower_Laser.asset";
+        private const string BitAssetPath = DataFolder + "/Enemy_Bit.asset";
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
 
         // Запас навколо поля під майбутній HUD, у клітинках; точне припасування камери — крок 2.
@@ -40,10 +41,11 @@ namespace Rii.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var level = LoadOrCreate<LevelConfig>(LevelAssetPath);
             var laser = LoadOrCreate<TowerConfig>(LaserAssetPath);
+            var bit = LoadOrCreate<EnemyConfig>(BitAssetPath);
 
             CreateCamera(level);
             CreateGlobalLight();
-            CreateSession(level, laser);
+            CreateSession(level, laser, bit);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -74,19 +76,24 @@ namespace Rii.EditorTools
             light.lightType = Light2D.LightType.Global;
         }
 
-        private static void CreateSession(LevelConfig level, TowerConfig laser)
+        private static void CreateSession(LevelConfig level, TowerConfig laser, EnemyConfig bit)
         {
             var go = new GameObject("GameSession");
             var session = go.AddComponent<GameSession>();
 
             var serialized = new SerializedObject(session);
-            serialized.FindProperty("level").objectReferenceValue = level;
-            serialized.FindProperty("laser").objectReferenceValue = laser;
+            Connect(serialized, "level", level);
+            Connect(serialized, "laser", laser);
+            Connect(serialized, "bit", bit);
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
 
-            if (serialized.FindProperty("level").objectReferenceValue == null ||
-                serialized.FindProperty("laser").objectReferenceValue == null)
-                Debug.LogError("Rii: не вдалося під'єднати конфіги до GameSession.");
+        private static void Connect(SerializedObject target, string field, Object asset)
+        {
+            var property = target.FindProperty(field);
+            property.objectReferenceValue = asset;
+            if (property.objectReferenceValue == null)
+                Debug.LogError($"Rii: не вдалося під'єднати «{field}» до GameSession.");
         }
 
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject

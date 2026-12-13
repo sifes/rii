@@ -26,6 +26,7 @@ namespace Rii.Game.Visual
         public const int Route = 5;
         public const int Markers = 10;
         public const int Towers = 12;
+        public const int Enemies = 14;
         public const int Hover = 20;
     }
 }

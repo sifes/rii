@@ -1,0 +1,58 @@
+using System.Collections;
+using System.IO;
+using NUnit.Framework;
+using Rii.Game;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Rii.Tests.PlayMode
+{
+    /// <summary>Перед кожним тестом заново завантажує рівень 1.</summary>
+    public abstract class Level1TestBase
+    {
+        private const string SceneName = "Level1_Gateway";
+        private const int SnapshotWidth = 1280;
+        private const int SnapshotHeight = 720;
+
+        protected GameSession _session;
+        protected Camera _camera;
+
+        [UnitySetUp]
+        public IEnumerator LoadScene()
+        {
+            yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
+            yield return null;
+
+            _session = Object.FindFirstObjectByType<GameSession>();
+            _camera = Camera.main;
+        }
+
+        /// <summary>Зберігає кадр камери в Logs/snapshots для перегляду очима.</summary>
+        protected IEnumerator SaveSnapshot(string fileName)
+        {
+            var target = new RenderTexture(SnapshotWidth, SnapshotHeight, 24);
+            _camera.targetTexture = target;
+            yield return null;
+            yield return null;
+
+            _camera.Render();
+            var previous = RenderTexture.active;
+            RenderTexture.active = target;
+            var image = new Texture2D(SnapshotWidth, SnapshotHeight, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, SnapshotWidth, SnapshotHeight), 0, 0);
+            image.Apply();
+            RenderTexture.active = previous;
+            _camera.targetTexture = null;
+
+            var folder = Path.Combine(Application.dataPath, "..", "Logs", "snapshots");
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, fileName);
+            File.WriteAllBytes(path, image.EncodeToPNG());
+
+            Object.Destroy(image);
+            Object.Destroy(target);
+            Assert.That(File.Exists(path), Is.True);
+        }
+    }
+}
