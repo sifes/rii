@@ -23,6 +23,8 @@ namespace Rii.Game.UI
         private const int GlowBorder = 42;
         private const float GlowAlpha = 0.2f;
         private const int IconSize = 64;
+        private const int TileSize = 40;
+        private const float HaloAlpha = 0.32f;
 
         private readonly SpritePainter _painter = new SpritePainter();
 
@@ -57,6 +59,29 @@ namespace Rii.Game.UI
                 var cap = Mathf.Abs(u) < 0.16f && v > -0.46f && v < -0.34f;
                 return bulb || neck || cap;
             }, IconSize, PixelsPerUnit);
+            Arrow = _painter.PaintSolid("Arrow", (u, v) =>
+            {
+                var shaft = Mathf.Abs(v) < 0.05f && u > -0.36f && u < 0.4f;
+                var head = u > -0.46f && u < -0.06f && Mathf.Abs(Mathf.Abs(v) - (u + 0.38f)) < 0.07f;
+                return shaft || head;
+            }, IconSize, PixelsPerUnit);
+            Lock = _painter.PaintSolid("Lock", (u, v) =>
+            {
+                var body = Mathf.Abs(u) < 0.44f && v > -0.5f && v < 0.12f;
+                var arch = new Vector2(u, Mathf.Max(v - 0.28f, 0f)).magnitude;
+                return body || (v >= 0.12f && arch < 0.22f && arch > 0.14f);
+            }, IconSize, PixelsPerUnit);
+            Disc = _painter.Paint("Disc",
+                (u, v) => Mathf.Clamp01((0.5f - Mathf.Sqrt(u * u + v * v)) * IconSize + 0.5f),
+                IconSize, PixelsPerUnit, IconSize / 2 - 1);
+            Halo = _painter.Paint("Halo", (u, v) =>
+            {
+                var fade = Mathf.Clamp01(1f - 2f * Mathf.Sqrt(u * u + v * v));
+                return HaloAlpha * fade * fade;
+            }, IconSize, PixelsPerUnit);
+            Fade = _painter.Paint("Fade", (u, v) => 0.5f - u, IconSize, PixelsPerUnit);
+            CellTile = _painter.Paint("CellTile",
+                (u, v) => Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) < 0.43f ? 1f : 0f, TileSize, PixelsPerUnit);
         }
 
         public Sprite Panel { get; }
@@ -69,6 +94,28 @@ namespace Rii.Game.UI
         public Sprite Coin { get; }
         public Sprite Heart { get; }
         public Sprite Lamp { get; }
+
+        /// <summary>Стрілка «Назад».</summary>
+        public Sprite Arrow { get; }
+        public Sprite Lock { get; }
+
+        /// <summary>Круг; розтягнутий, стає смужкою із заокругленими кінцями.</summary>
+        public Sprite Disc { get; }
+
+        /// <summary>Кругле світіння навколо фігури.</summary>
+        public Sprite Halo { get; }
+
+        /// <summary>Перехід зліва направо: від непрозорого до прозорого.</summary>
+        public Sprite Fade { get; }
+
+        /// <summary>Одна клітинка поля з проміжком довкола.</summary>
+        public Sprite CellTile { get; }
+
+        /// <summary>Розмір клітинки <see cref="CellTile"/> у пікселях макета без масштабу.</summary>
+        public const float CellTileSize = TileSize / Density;
+
+        /// <summary>Висота смужки з <see cref="Disc"/> у пікселях макета без масштабу.</summary>
+        public const float DiscSize = IconSize / Density;
 
         public void Dispose() => _painter.Dispose();
 

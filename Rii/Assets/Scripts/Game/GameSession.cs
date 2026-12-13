@@ -39,14 +39,15 @@ namespace Rii.Game
         [SerializeField] private UiTheme theme;
 
         private ShapeFactory _shapes;
+        private Difficulty? _configuredDifficulty;
 
         public LevelConfig Level => level;
         /// <summary>Вежі в порядку магазину й клавіш 1–4.</summary>
         public IReadOnlyList<TowerConfig> TowerConfigs => towers;
 
         public IReadOnlyList<EnemyConfig> EnemyConfigs => enemies;
-        /// <summary>Складність рівня: від неї залежить бюджет хвиль.</summary>
-        public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
+        /// <summary>Складність із налаштувань гравця: від неї залежить бюджет хвиль.</summary>
+        public Difficulty Difficulty { get; private set; }
 
         public GridMap Grid { get; private set; }
         public Wallet Wallet { get; private set; }
@@ -96,14 +97,14 @@ namespace Rii.Game
             waves = waveConfig;
             towers = towerConfigs;
             enemies = enemyConfigs;
-            Difficulty = difficulty;
+            _configuredDifficulty = difficulty;
         }
 
         private void Awake()
         {
             if (level == null || waves == null || !IsFilled(towers) || !IsFilled(enemies))
             {
-                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, вежі або вороги. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
+                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, вежі або вороги. Зберіть сцену через меню Rii → Зібрати сцени.", this);
                 enabled = false;
                 return;
             }
@@ -116,6 +117,7 @@ namespace Rii.Game
                 return;
             }
 
+            Difficulty = _configuredDifficulty ?? new GameSettings(new PlayerPrefsStore()).Difficulty;
             Grid = new GridMap(level.Width, level.Height, level.Entrance, level.Core);
             Wallet = new Wallet(level.StartGold);
             Lives = new CoreLives(level.CoreLives);
