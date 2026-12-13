@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Rii.Combat;
 using UnityEngine;
@@ -71,5 +72,40 @@ namespace Rii.Tests
 
         [Test]
         public void NoCandidates_Null() => Assert.That(Pick(), Is.Null);
+
+        [Test]
+        public void InRadius_IncludesBoundary()
+        {
+            var center = new Target(0f, 0f, 5f);
+            var edge = new Target(1.5f, 0f, 5f);
+            var outside = new Target(1.51f, 0f, 5f);
+
+            Assert.That(Around(1.5f, center, edge, outside), Is.EqualTo(new[] { center, edge }));
+        }
+
+        [Test]
+        public void InRadius_IgnoresDead()
+        {
+            var dead = new Target(1f, 0f, 5f, alive: false);
+
+            Assert.That(Around(1.5f, dead), Is.Empty);
+        }
+
+        [Test]
+        public void InRadius_ReplacesPreviousResult()
+        {
+            var result = new List<Target> { new Target(0f, 0f, 1f) };
+
+            TargetSelector.InRadius(Vector2.zero, 1f, new Target[0], result);
+
+            Assert.That(result, Is.Empty);
+        }
+
+        private static List<Target> Around(float radius, params Target[] targets)
+        {
+            var result = new List<Target>();
+            TargetSelector.InRadius(Vector2.zero, radius, targets, result);
+            return result;
+        }
     }
 }

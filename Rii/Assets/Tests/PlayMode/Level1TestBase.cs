@@ -1,8 +1,10 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Rii.Game;
 using Rii.Game.Enemies;
+using Rii.Waves;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -19,6 +21,9 @@ namespace Rii.Tests.PlayMode
         protected GameSession _session;
         protected Camera _camera;
 
+        /// <summary>Вежа, вибрана до початку тесту; null — як у грі, нічого не вибрано.</summary>
+        protected virtual TowerKind? InitialTower => TowerKind.Laser;
+
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
@@ -27,10 +32,16 @@ namespace Rii.Tests.PlayMode
 
             _session = Object.FindFirstObjectByType<GameSession>();
             _camera = Camera.main;
+
+            if (InitialTower is { } kind)
+                SelectTower(kind);
         }
 
+        protected void SelectTower(TowerKind kind) =>
+            _session.TowerBuilder.Select(_session.TowerConfigs.First(config => config.Kind == kind));
+
         /// <summary>Випускає Біта поза хвилею.</summary>
-        protected Enemy SpawnBit() => _session.Spawner.Spawn(_session.Bit);
+        protected Enemy SpawnBit() => _session.Spawner.Spawn(_session.EnemyConfigOf(EnemyKind.Bit));
 
         /// <summary>Зберігає кадр камери в Logs/snapshots для перегляду очима.</summary>
         protected IEnumerator SaveSnapshot(string fileName)

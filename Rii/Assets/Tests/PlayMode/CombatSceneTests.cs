@@ -125,6 +125,7 @@ namespace Rii.Tests.PlayMode
         {
             var cell = new Vector2Int(5, 2);
             PlaceLaser(cell.x, cell.y);
+            _session.TowerBuilder.Deselect();
 
             _session.Highlighter.ShowAt(cell);
             _session.RangeIndicator.Refresh();
@@ -189,7 +190,7 @@ namespace Rii.Tests.PlayMode
             var cell = new Vector2Int(x, y);
             Assert.That(_session.TowerBuilder.TryPlace(cell), Is.True);
             Assert.That(_session.TowerBuilder.TryGetTower(cell, out var tower), Is.True);
-            return tower;
+            return (LaserTower)tower;
         }
 
         private void TickTowers(float deltaTime)

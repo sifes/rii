@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Rii.Economy;
+using Rii.Game.Config;
+using Rii.Game.Towers;
 using Rii.Waves;
 using UnityEngine;
 
@@ -21,16 +25,21 @@ namespace Rii.Game.Debugging
         private Wallet _wallet;
         private CoreLives _lives;
         private WaveCycle _waves;
+        private TowerBuilder _builder;
+        private string _shopText;
         private Action _restart;
         private GUIStyle _label;
         private GUIStyle _button;
         private GUIStyle _title;
 
-        public void Init(Wallet wallet, CoreLives lives, WaveCycle waves, Action restart)
+        public void Init(Wallet wallet, CoreLives lives, WaveCycle waves, TowerBuilder builder,
+            IReadOnlyList<TowerConfig> shop, Action restart)
         {
             _wallet = wallet;
             _lives = lives;
             _waves = waves;
+            _builder = builder;
+            _shopText = string.Join("   ", shop.Select((tower, i) => $"{i + 1} — {tower.DisplayName} ({tower.Cost})"));
             _restart = restart;
         }
 
@@ -52,6 +61,7 @@ namespace Rii.Game.Debugging
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
             DrawStatus();
+            DrawSelection();
             if (_waves.IsFinished)
                 DrawResult(Screen.width / scale, Screen.height / scale);
         }
@@ -74,6 +84,12 @@ namespace Rii.Game.Debugging
                 _wallet.Add(CheatGold);
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
+        }
+
+        private void DrawSelection()
+        {
+            var selected = _builder.Selected != null ? _builder.Selected.DisplayName : "нічого";
+            GUI.Label(new Rect(12f, 46f, DesignWidth - 24f, 30f), $"Вибрано: {selected}      {_shopText}      ПКМ — скасувати", _label);
         }
 
         private void DrawResult(float width, float height)

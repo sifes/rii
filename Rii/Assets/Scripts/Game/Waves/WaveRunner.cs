@@ -5,13 +5,12 @@ using Rii.Game.Config;
 using Rii.Game.Enemies;
 using Rii.Waves;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Rii.Game.Waves
 {
     /// <summary>
     /// Веде <see cref="WaveCycle"/> у часі гри: випускає замовлених ворогів
-    /// і повідомляє, коли вони вибувають. Пробіл починає хвилю раніше.
+    /// і повідомляє, коли вони вибувають.
     /// </summary>
     public sealed class WaveRunner : MonoBehaviour
     {
@@ -37,10 +36,6 @@ namespace Rii.Game.Waves
         {
             if (_waves == null)
                 return;
-
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
-                _waves.StartWaveNow();
 
             Tick(Time.deltaTime);
         }
