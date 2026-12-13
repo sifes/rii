@@ -13,6 +13,10 @@ namespace Rii.Game.UI
         /// <summary>На скільки пікселів макета світіння виходить за край картки.</summary>
         public const float GlowSpread = 12f;
 
+        /// <summary>Висота <see cref="Stroke"/> і діаметр <see cref="Dot"/> разом із м'яким краєм.</summary>
+        public const float StrokeSize = 4f;
+        public const float DotSize = 9f;
+
         // Дві точки текстури на піксель макета, щоб краї лишалися чіткими у великому вікні.
         private const float Density = 2f;
         private const float PixelsPerUnit = 100f * Density;
@@ -84,6 +88,10 @@ namespace Rii.Game.UI
             Disc = _painter.Paint("Disc",
                 (u, v) => Mathf.Clamp01((0.5f - Mathf.Sqrt(u * u + v * v)) * IconSize + 0.5f),
                 IconSize, PixelsPerUnit, IconSize / 2 - 1);
+            Stroke = _painter.Paint("Stroke", (u, v) => (0.5f - Mathf.Abs(v)) * StrokeSize,
+                (int)(StrokeSize * Density), PixelsPerUnit);
+            Dot = _painter.Paint("Dot", (u, v) => (0.5f - Mathf.Sqrt(u * u + v * v)) * DotSize,
+                (int)(DotSize * Density), PixelsPerUnit);
             Halo = _painter.Paint("Halo", (u, v) =>
             {
                 var fade = Mathf.Clamp01(1f - 2f * Mathf.Sqrt(u * u + v * v));
@@ -115,6 +123,12 @@ namespace Rii.Game.UI
 
         /// <summary>Круг; розтягнутий, стає смужкою із заокругленими кінцями.</summary>
         public Sprite Disc { get; }
+
+        /// <summary>Лінія графіка: краї згладжено, тож її можна повертати на будь-який кут.</summary>
+        public Sprite Stroke { get; }
+
+        /// <summary>Точка графіка.</summary>
+        public Sprite Dot { get; }
 
         /// <summary>Кругле світіння навколо фігури.</summary>
         public Sprite Halo { get; }

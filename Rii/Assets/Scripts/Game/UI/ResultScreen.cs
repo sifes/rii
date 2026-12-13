@@ -10,19 +10,20 @@ using UnityEngine.UI;
 namespace Rii.Game.UI
 {
     /// <summary>
-    /// Вікно кінця рівня: статистика, а за перемоги ще й зірки (GDD: «Перемога і поразка»).
-    /// Графік адаптації Рою з макета додасть етап 3.
+    /// Вікно кінця рівня: статистика й графік сили Рою, а за перемоги ще й зірки
+    /// (GDD: «Перемога і поразка»).
     /// </summary>
     public sealed class ResultScreen : MonoBehaviour
     {
         private const float Width = 620f;
-        private const float Height = 396f;
+        private const float Height = 551f;
         private const float StarsHeight = 82f;
         private const float Padding = 32f;
         private const float StarSize = 62f;
         private const float StarStep = 76f;
         private const float RowsTop = 131f;
         private const float RowStep = 40f;
+        private const float GraphTop = 313f;
         private const float ButtonWidth = 272f;
         private const float ButtonHeight = 52f;
 
@@ -50,6 +51,7 @@ namespace Rii.Game.UI
         public string SpentText => _values[2].text;
         public string BestTowerText => _values[3].text;
 
+        public FactorGraph Graph { get; private set; }
         public UiButton RestartButton { get; private set; }
         public UiButton MenuButton { get; private set; }
 
@@ -72,6 +74,10 @@ namespace Rii.Game.UI
             AddRow("Витрачено золота", Palette.Gold);
             AddRow("Найкраща вежа", Palette.Text);
 
+            Graph = ui.Group(_body, "Graph").PlaceRow(GraphTop, FactorGraph.Height, Padding, Padding)
+                .gameObject.AddComponent<FactorGraph>();
+            Graph.Init(ui, Width - 2f * Padding);
+
             RestartButton = ui.Button(_body, "Restart", "Перезапустити", 19f, session.Restart, ButtonStyle.Primary)
                 .Place(Vector2.zero, Padding, Padding, ButtonWidth, ButtonHeight);
             MenuButton = ui.Button(_body, "Menu", "В меню", 19f, session.ExitToMenu)
@@ -91,6 +97,7 @@ namespace Rii.Game.UI
             _values[1].text = Number(_session.Wallet.TotalEarned);
             _values[2].text = Number(_session.Wallet.TotalSpent);
             _values[3].text = DescribeBestTower();
+            Graph.Show(_session.Director.FactorByWave, _session.Director.Range, _session.Waves.TotalWaves);
 
             var top = isVictory ? StarsHeight : 0f;
             _window.Place(Vector2.one * 0.5f, 0f, 0f, Width, Height + top);
