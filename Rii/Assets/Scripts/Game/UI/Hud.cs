@@ -10,7 +10,7 @@ namespace Rii.Game.UI
 {
     /// <summary>
     /// Інтерфейс рівня за макетом docs/mockups/etap-2.pen: зверху золото, життя, хвиля й таймер,
-    /// знизу магазин і керування хвилею, праворуч місце для намірів Рою й підказок.
+    /// знизу магазин і керування хвилею, праворуч наміри Рою й підказки.
     /// </summary>
     public sealed class Hud : MonoBehaviour
     {
@@ -19,6 +19,7 @@ namespace Rii.Game.UI
         private const float SidePadding = 16f;
         private const float ShopGap = 24f;
         private const float SmallButtonWidth = 108f;
+        private const float SidePanelTop = 20f;
         private const float HintHeight = 124f;
 
         private UiFactory _ui;
@@ -44,6 +45,7 @@ namespace Rii.Game.UI
 
         public UiCanvas Canvas { get; private set; }
         public ShopPanel Shop { get; private set; }
+        public IntentPanel Intents { get; private set; }
         public HintBar Hint { get; private set; }
         public PauseMenu Pause { get; private set; }
         public ResultScreen Result { get; private set; }
@@ -63,7 +65,7 @@ namespace Rii.Game.UI
             Canvas.Init(camera);
 
             var root = Canvas.transform;
-            BuildSidePanel(root);
+            BuildSidePanel(root, session);
             BuildTopBar(root);
             BuildBottomBar(root, session, towerShapes);
             Result = _ui.Group(root, "Result").Stretch().gameObject.AddComponent<ResultScreen>();
@@ -123,7 +125,7 @@ namespace Rii.Game.UI
         private Transform TopRow(Transform bar, string rowName, TextAnchor align) =>
             _ui.Row(bar, rowName, 10f, align).Stretch(HudLayout.ScreenMargin, 0f, HudLayout.ScreenMargin).transform;
 
-        private void BuildSidePanel(Transform root)
+        private void BuildSidePanel(Transform root, GameSession session)
         {
             var side = _ui.Panel(root, "SidePanel", Palette.Panel, blocksClicks: true).rectTransform;
             side.anchorMin = new Vector2(1f, 0f);
@@ -131,6 +133,10 @@ namespace Rii.Game.UI
             side.offsetMin = new Vector2(-HudLayout.SidePanel, HudLayout.BottomBar);
             side.offsetMax = new Vector2(0f, -HudLayout.TopBar);
             _ui.Panel(side, "Line", Palette.Line).Stretch(right: HudLayout.SidePanel - 1f);
+
+            Intents = _ui.Group(side, "Intents").Stretch(SidePadding, SidePanelTop, SidePadding)
+                .gameObject.AddComponent<IntentPanel>();
+            Intents.Init(_ui, session);
 
             Hint = _ui.Group(side, "Hint")
                 .Place(new Vector2(0.5f, 0f), 0f, 20f, HudLayout.SidePanel - 2f * SidePadding, HintHeight)

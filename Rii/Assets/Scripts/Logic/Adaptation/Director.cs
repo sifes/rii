@@ -42,6 +42,16 @@ namespace Rii.Adaptation
         /// <summary>Підсумок попередньої хвилі; null, поки перша не закінчилася.</summary>
         public WaveReport LastReport { get; private set; }
 
+        /// <summary>Вежа, на яку гравець поклався минулої хвилі: завдала більше шкоди, ніж поріг контрпіку.</summary>
+        public TowerKind? DominantTower => LastReport == null ? null : DominantTowerOf(LastReport);
+
+        /// <summary>Минула хвиля: жодної втрати й великий запас оборони.</summary>
+        public bool IsPlayerDominating => LastReport != null && IsDominated(LastReport);
+
+        /// <summary>Куди зрушило k після минулої хвилі: 1 — зросло, −1 — впало, 0 — не змінилося.</summary>
+        public int FactorTrend =>
+            _factorByWave.Count < 2 ? 0 : Factor.CompareTo(_factorByWave[_factorByWave.Count - 2]);
+
         /// <summary>Вимоги до хвилі, що готується.</summary>
         public WaveDemand Demand => new WaveDemand(Factor, Counter, _rules.Counter.BudgetPercent);
 
@@ -81,12 +91,14 @@ namespace Rii.Adaptation
             _factorByWave.Add(Factor);
         }
 
-        private EnemyKind? CounterTo(WaveReport report)
-        {
-            if (!(report.MainTower is { } tower) || report.MainTowerShare * 100f <= _rules.Counter.DamagePercent + Epsilon)
-                return null;
-            return _rules.Counter.AnswerTo(tower);
-        }
+        private EnemyKind? CounterTo(WaveReport report) =>
+            DominantTowerOf(report) is { } tower ? _rules.Counter.AnswerTo(tower) : null;
+
+        private TowerKind? DominantTowerOf(WaveReport report) =>
+            report.MainTowerShare * 100f > _rules.Counter.DamagePercent + Epsilon ? report.MainTower : null;
+
+        private bool IsDominated(WaveReport report) =>
+            report.LivesLost == 0 && report.Margin >= _rules.DominatingMargin;
 
         private void React(WaveReport report)
         {
@@ -94,7 +106,7 @@ namespace Rii.Adaptation
             {
                 Factor = Math.Max(_range.Min, Factor * _rules.Lower);
             }
-            else if (report.LivesLost == 0 && report.Margin >= _rules.DominatingMargin)
+            else if (IsDominated(report))
             {
                 RewardBonusPercent = _rules.RewardBonusPercent;
                 var isMercy = report.LivesLeft * 100 < report.MaxLives * _rules.MercyPercent;

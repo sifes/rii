@@ -201,7 +201,7 @@ Data/Director.asset
 Гілка `feature/intents`.
 
 **Інтерфейси**
-- `IntentText.For(Director, WavePurchases, RouteTrend, int wave)` → від 1 до 3 рядків «підпис — текст». Відмінки: «+1 Щит», «+2 Щити», «+5 Щитів»; «+1 Стрибун», «+3 Стрибуни», «+8 Стрибунів».
+- `IntentText.For(Director, WavePurchases, debuts, RouteTrend)` → `SwarmIntent`: стан, надбавка і три рядки панелі. Кого гравець побачить уперше, знає `EnemyDebuts`. Відмінки: «+1 Щит», «+2 Щити», «+5 Щитів»; «+1 Стрибун», «+3 Стрибуни», «+8 Стрибунів».
 - `IntentPanel.Init(UiFactory, GameSession)`, `Refresh()`. Оновлюється, коли готовий план хвилі й коли нова вежа змінила маршрут.
 
 **Тести EditMode**, `IntentTextTests`
