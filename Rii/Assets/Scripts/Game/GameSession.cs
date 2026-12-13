@@ -53,6 +53,8 @@ namespace Rii.Game
         public Wallet Wallet { get; private set; }
         public CoreLives Lives { get; private set; }
         public GameEvents Events { get; private set; }
+        public SessionStats Stats { get; private set; }
+        public GameSettings Settings { get; private set; }
 
         public GridView GridView { get; private set; }
         public CellHighlighter Highlighter { get; private set; }
@@ -82,6 +84,8 @@ namespace Rii.Game
 
         /// <summary>Починає рівень заново.</summary>
         public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        public void ExitToMenu() => SceneManager.LoadScene(MainMenu.SceneName);
 
         /// <summary>
         /// Задає конфіги з коду, без сцени. Викликати до Awake, тобто поки об'єкт неактивний.
@@ -117,11 +121,13 @@ namespace Rii.Game
                 return;
             }
 
-            Difficulty = _configuredDifficulty ?? new GameSettings(new PlayerPrefsStore()).Difficulty;
+            Settings = new GameSettings(new PlayerPrefsStore());
+            Difficulty = _configuredDifficulty ?? Settings.Difficulty;
             Grid = new GridMap(level.Width, level.Height, level.Entrance, level.Core);
             Wallet = new Wallet(level.StartGold);
             Lives = new CoreLives(level.CoreLives);
             Events = new GameEvents();
+            Stats = new SessionStats(Events);
             Enemies = new EnemyRegistry();
             _shapes = new ShapeFactory();
 
@@ -154,7 +160,7 @@ namespace Rii.Game
             Speed = new GameSpeed();
             Speed.Changed += ApplySpeed;
 
-            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves, Speed);
+            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves, Speed, OnEscape);
 
 #if UNITY_EDITOR
             CreateChild<DebugKeys>("DebugKeys").Init(Wallet, Enemies);
@@ -186,6 +192,26 @@ namespace Rii.Game
                 Time.timeScale = 1f;
             }
             _shapes?.Dispose();
+        }
+
+        private void OnEscape()
+        {
+            var isSettingsOpen = Hud != null && Hud.Pause.IsSettingsOpen;
+            switch (EscapeRule.Decide(isSettingsOpen, Speed.IsPaused, TowerBuilder.Selected != null, Waves.IsFinished))
+            {
+                case EscapeAction.CloseSettings:
+                    Hud.Pause.CloseSettings();
+                    break;
+                case EscapeAction.Resume:
+                    Speed.SetPaused(false);
+                    break;
+                case EscapeAction.Deselect:
+                    TowerBuilder.Deselect();
+                    break;
+                case EscapeAction.Pause:
+                    Speed.SetPaused(true);
+                    break;
+            }
         }
 
         private void ApplySpeed() => Time.timeScale = Speed.Scale;

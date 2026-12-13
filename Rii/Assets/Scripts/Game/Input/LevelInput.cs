@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Rii.Game.Config;
 using Rii.Game.Grid;
@@ -11,7 +12,8 @@ namespace Rii.Game.Input
 {
     /// <summary>
     /// Миша й гарячі клавіші рівня (GDD: «Керування»): 1–4 вибирають вежу, ЛКМ ставить,
-    /// ПКМ знімає вибір, Пробіл починає хвилю раніше, F вмикає ×2.
+    /// ПКМ знімає вибір, Пробіл починає хвилю раніше, F вмикає ×2, Esc діє за <see cref="EscapeRule"/>.
+    /// На паузі й після кінця рівня працює лише Esc.
     /// Клік по інтерфейсу до поля не доходить: під ним CellHighlighter не дає клітинки.
     /// </summary>
     // Після CellHighlighter, щоб клік діяв на клітинку під курсором у цьому ж кадрі.
@@ -25,21 +27,30 @@ namespace Rii.Game.Input
         private CellHighlighter _highlighter;
         private WaveCycle _waves;
         private GameSpeed _speed;
+        private Action _onEscape;
 
         /// <param name="shop">Вежі в порядку клавіш 1–4.</param>
         public void Init(IReadOnlyList<TowerConfig> shop, TowerBuilder builder, CellHighlighter highlighter,
-            WaveCycle waves, GameSpeed speed)
+            WaveCycle waves, GameSpeed speed, Action onEscape)
         {
             _shop = shop;
             _builder = builder;
             _highlighter = highlighter;
             _waves = waves;
             _speed = speed;
+            _onEscape = onEscape;
         }
 
         private void Update()
         {
             if (_shop == null)
+                return;
+
+            // Esc, що зняв паузу, не має впустити решту натискань цього ж кадру.
+            var isPlaying = !_speed.IsPaused && !_waves.IsFinished;
+            if (Keyboard.current is { } escape && escape.escapeKey.wasPressedThisFrame)
+                _onEscape();
+            if (!isPlaying || _speed.IsPaused)
                 return;
 
             if (Keyboard.current is { } keyboard)

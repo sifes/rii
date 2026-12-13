@@ -24,6 +24,9 @@ namespace Rii.Game.UI
         private const float GlowAlpha = 0.2f;
         private const int IconSize = 64;
         private const int TileSize = 40;
+        private const int StarSize = 128;
+        private const float StarRim = 4f;
+        private const float StarInner = 0.47f;
         private const float HaloAlpha = 0.32f;
 
         private readonly SpritePainter _painter = new SpritePainter();
@@ -71,6 +74,13 @@ namespace Rii.Game.UI
                 var arch = new Vector2(u, Mathf.Max(v - 0.28f, 0f)).magnitude;
                 return body || (v >= 0.12f && arch < 0.22f && arch > 0.14f);
             }, IconSize, PixelsPerUnit);
+            Star = _painter.Paint("Star",
+                (u, v) => Mathf.Clamp01(StarDepth(u, v) * StarSize + 0.5f), StarSize, PixelsPerUnit);
+            StarFrame = _painter.Paint("StarFrame", (u, v) =>
+            {
+                var depth = StarDepth(u, v) * StarSize;
+                return Mathf.Clamp01(depth + 0.5f) * Mathf.Clamp01(StarRim - depth + 0.5f);
+            }, StarSize, PixelsPerUnit);
             Disc = _painter.Paint("Disc",
                 (u, v) => Mathf.Clamp01((0.5f - Mathf.Sqrt(u * u + v * v)) * IconSize + 0.5f),
                 IconSize, PixelsPerUnit, IconSize / 2 - 1);
@@ -99,6 +109,10 @@ namespace Rii.Game.UI
         public Sprite Arrow { get; }
         public Sprite Lock { get; }
 
+        /// <summary>П'ятикутна зірка за перемогу і її контур.</summary>
+        public Sprite Star { get; }
+        public Sprite StarFrame { get; }
+
         /// <summary>Круг; розтягнутий, стає смужкою із заокругленими кінцями.</summary>
         public Sprite Disc { get; }
 
@@ -125,6 +139,25 @@ namespace Rii.Game.UI
             var depth = DepthInside(u, v, PanelSize, 0f);
             return Mathf.Clamp01(depth + 0.5f) * Mathf.Clamp01(thickness - depth + 0.5f);
         }, PanelSize, PixelsPerUnit, PanelBorder);
+
+        // Відстань углиб п'ятикутної зірки радіусом 0,5 від її краю; зовні від'ємна.
+        private static float StarDepth(float u, float v)
+        {
+            const float radius = 0.5f;
+            // Зірка нижча за коло, у яке вписана, тож без зсуву її центр був би зависоко.
+            const float half = Mathf.PI / 5f;
+            v += (1f - Mathf.Cos(half)) * radius * 0.5f;
+
+            // Усі десять половин променя однакові: зводимо кут до однієї, від вершини до западини.
+            var angle = Mathf.PingPong(Mathf.Atan2(Mathf.Abs(u), v), half);
+            var distance = new Vector2(u, v).magnitude;
+            var point = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * distance;
+            var tip = new Vector2(0f, radius);
+            var notch = new Vector2(Mathf.Sin(half), Mathf.Cos(half)) * radius * StarInner;
+            var edge = (notch - tip).normalized;
+            var offset = point - tip;
+            return edge.x * -offset.y + edge.y * offset.x;
+        }
 
         // Відстань у точках від краю заокругленого квадрата; зовні від'ємна.
         private static float DepthInside(float u, float v, int size, float margin)

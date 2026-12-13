@@ -20,7 +20,7 @@ namespace Rii.EditorTools
     {
         private const string DataFolder = "Assets/Data";
         private const string ScenesFolder = "Assets/Scenes";
-        private const string MenuScenePath = ScenesFolder + "/MainMenu.unity";
+        private const string MenuScenePath = ScenesFolder + "/" + MainMenu.SceneName + ".unity";
         private const string LevelScenePath = ScenesFolder + "/Level1_Gateway.unity";
         private const string LevelAssetPath = DataFolder + "/Level1_Gateway.asset";
         private const string TowerAssetPrefix = DataFolder + "/Tower_";

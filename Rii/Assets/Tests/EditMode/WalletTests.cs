@@ -64,6 +64,19 @@ namespace Rii.Tests.EditMode
         }
 
         [Test]
+        public void Totals_ExcludeStartGold()
+        {
+            var wallet = new Wallet(300);
+            wallet.Add(25);
+            wallet.Add(10);
+            wallet.TrySpend(100);
+            wallet.TrySpend(1000);
+
+            Assert.That(wallet.TotalEarned, Is.EqualTo(35));
+            Assert.That(wallet.TotalSpent, Is.EqualTo(100), "Невдала покупка не рахується");
+        }
+
+        [Test]
         public void NegativeAmount_Throws()
         {
             var wallet = new Wallet(100);

@@ -56,6 +56,14 @@ namespace Rii.Game.UI
             return panel;
         }
 
+        /// <summary>Вікно поверх гри: панель із товстою рамкою.</summary>
+        public Image Window(Transform parent, string name, Color color, out Image frame)
+        {
+            var window = Panel(parent, name, color, Shapes.Panel);
+            frame = Panel(window.transform, "Frame", Palette.Line, Shapes.BoldFrame).Stretch();
+            return window;
+        }
+
         /// <summary>Смужка заввишки height із круглими кінцями; за ширини height — круг.</summary>
         public Image Pill(Transform parent, string name, Color color, float height, bool blocksClicks = false)
         {
