@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Rii.Economy;
 using Rii.Game.Config;
@@ -59,6 +60,20 @@ namespace Rii.Game
 
         /// <summary>Починає рівень заново.</summary>
         public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+
+        /// <summary>
+        /// Задає конфіги з коду, без сцени. Викликати до Awake, тобто поки об'єкт неактивний.
+        /// </summary>
+        public void Configure(LevelConfig levelConfig, WaveConfig waveConfig, TowerConfig laserConfig, EnemyConfig bitConfig)
+        {
+            if (Grid != null)
+                throw new InvalidOperationException("Сесію вже запущено: конфіги треба задати до активації об'єкта");
+
+            level = levelConfig;
+            waves = waveConfig;
+            laser = laserConfig;
+            bit = bitConfig;
+        }
 
         private void Awake()
         {

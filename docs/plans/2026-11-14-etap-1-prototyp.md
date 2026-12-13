@@ -360,7 +360,7 @@ game-lab/
 
 Гілка `feature/playmode-test`.
 
-- `GameSession.Configure(LevelConfig, WaveConfig, TowerConfig[], EnemyConfig[])` дає зібрати сесію без сцени.
+- `GameSession.Configure(LevelConfig, WaveConfig, TowerConfig, EnemyConfig)` дає зібрати сесію без сцени.
 - `Tests/PlayMode/WavePlayModeTests.Wave1_SpawnsBudgetCount_ThenBuildPhase` — тест із розділу «Тестування» GDD:
   - сесію зібрано з коду, `Time.timeScale = 10`, веж немає;
   - очікуємо 10 заспавнених Бітів (100 / 10), потім `Phase.Build` і `Wave == 2`;

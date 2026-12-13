@@ -25,7 +25,7 @@ namespace Rii.EditorTools
         private const string WavesAssetPath = DataFolder + "/Waves_Level1.asset";
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
 
-        // Запас навколо поля під майбутній HUD, у клітинках; точне припасування камери — крок 2.
+        // Запас навколо поля, щоб його було видно в редакторі; у грі кадр припасовує CameraFitter.
         private const float CameraMargin = 1.5f;
 
         [MenuItem("Rii/Зібрати сцену прототипу")]
