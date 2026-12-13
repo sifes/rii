@@ -78,7 +78,7 @@ game-lab/
 Тести на кожен випадок входять до відповідного кроку.
 
 1. Вежу ставлять на клітинку, куди якраз заходить ворог. Очікуємо `EnemyOnCell`, золото не списується (крок 4).
-2. Дві вежі вбивають ворога в одному кадрі. `Died` і нагорода спрацьовують рівно один раз (крок 6).
+2. Дві вежі вбивають ворога в одному кадрі. `EnemyKilled` і нагорода спрацьовують рівно один раз (крок 6).
 3. Ядро гине посеред хвилі. `Defeat` настає один раз, +25 не нараховується, спавн зупиняється, наступних хвиль немає (крок 7).
 4. Останній ворог хвилі не гине, а доходить до Ядра. Хвиля все одно завершується (крок 7).
 5. Золота рівно на вежу — вежа ставиться. Золота на 1 менше — не ставиться, і сума не змінюється (крок 4).
@@ -266,7 +266,7 @@ game-lab/
 
 **Логіка**
 - `Rii.Combat.Health(float max)`
-  - Члени: `Current`, `Max`, `IsDead`, `event Action Died` (рівно один раз).
+  - Члени: `Current`, `Max`, `IsDead`. Смерть повідомляє `Enemy` після події про шкоду, щоб останній постріл потрапив у статистику хвилі.
   - `TakeDamage(float) → float` повертає застосовану шкоду; для мертвого ворога — 0.
 - `Rii.Combat.ITargetable` { `Vector2 Position`; `float RemainingPathLength`; `bool IsAlive` }.
 - `TargetSelector.ClosestToCore<T>(Vector2 from, float range, IEnumerable<T> candidates) where T : class, ITargetable → T`
@@ -281,7 +281,7 @@ game-lab/
 **Тести**
 - `HealthTests`
   - `Bit_DiesAfterThreeLaserHits`
-  - `TakeDamage_AfterDeath_ZeroNoSecondDied`
+  - `TakeDamage_AfterDeath_Zero`
   - `Overkill_ReturnsRemainingAndClampsToZero`
 - `TargetSelectorTests`
   - `PicksLeastRemainingPath_NotNearest`
@@ -295,7 +295,7 @@ game-lab/
   - `Consume_NotReadyUntilInterval`
 
 **Сцена**
-- `LaserTower` щокадру викликає `Tick`. Якщо вежа готова і ціль є, вона завдає шкоду, на ~0,1 с малює промінь `LineRenderer` і викликає `EnemyDamaged`.
+- `LaserTower` щокадру викликає `Tick`. Якщо вежа готова і ціль є, вона завдає шкоду, на ~0,1 с малює промінь і викликає `EnemyDamaged`.
 - Над ворогом — `HpBar`.
 - Смерть ворога: `wallet.Add(reward)`, `EnemyKilled`, ворог зникає.
 - Наведення на вежу показує коло її дальності.
