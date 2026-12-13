@@ -1,7 +1,10 @@
 {
     "name": "Rii.Game",
     "rootNamespace": "Rii.Game",
-    "references": [],
+    "references": [
+        "Rii.Logic",
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

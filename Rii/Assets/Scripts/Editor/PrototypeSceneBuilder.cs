@@ -33,9 +33,12 @@ namespace Rii.EditorTools
 
             EnsureFolder(DataFolder);
             EnsureFolder(ScenesFolder);
+
+            // Спершу нова сцена, потім ассет: NewScene вивантажує вже завантажені ассети,
+            // і посилання на них збереглося б у сцені порожнім.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var level = LoadOrCreate<LevelConfig>(LevelAssetPath);
 
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateCamera(level);
             CreateGlobalLight();
             CreateSession(level);
@@ -77,6 +80,9 @@ namespace Rii.EditorTools
             var serialized = new SerializedObject(session);
             serialized.FindProperty("level").objectReferenceValue = level;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            if (session.Level == null)
+                Debug.LogError("Rii: не вдалося під'єднати LevelConfig до GameSession.");
         }
 
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject

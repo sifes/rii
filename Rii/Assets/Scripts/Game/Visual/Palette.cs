@@ -9,5 +9,18 @@ namespace Rii.Game.Visual
     public static class Palette
     {
         public static readonly Color Background = new Color32(0x0B, 0x10, 0x26, 0xFF);
+        public static readonly Color Cell = new Color32(0x17, 0x21, 0x42, 0xFF);
+        public static readonly Color Player = new Color32(0x2E, 0xE6, 0xD6, 0xFF);
+        public static readonly Color Swarm = new Color32(0xE2, 0x33, 0x6B, 0xFF);
+        public static readonly Color Gold = new Color32(0xFF, 0xD2, 0x3F, 0xFF);
+        public static readonly Color Hover = new Color(1f, 1f, 1f, 0.55f);
+    }
+
+    /// <summary>Порядок малювання спрайтів: що лежить вище, те видно поверх.</summary>
+    public static class SortingOrders
+    {
+        public const int Cells = 0;
+        public const int Markers = 10;
+        public const int Hover = 20;
     }
 }
