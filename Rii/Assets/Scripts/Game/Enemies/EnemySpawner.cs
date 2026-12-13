@@ -16,6 +16,7 @@ namespace Rii.Game.Enemies
     {
         private Navigator _navigator;
         private Wallet _wallet;
+        private RewardBonus _bonus;
         private CoreLives _lives;
         private GameEvents _events;
         private EnemyRegistry _registry;
@@ -27,11 +28,12 @@ namespace Rii.Game.Enemies
         /// </summary>
         public event Action<Enemy> Resolved;
 
-        public void Init(Navigator navigator, Wallet wallet, CoreLives lives, GameEvents events,
+        public void Init(Navigator navigator, Wallet wallet, RewardBonus bonus, CoreLives lives, GameEvents events,
             EnemyRegistry registry, ShapeFactory shapes)
         {
             _navigator = navigator;
             _wallet = wallet;
+            _bonus = bonus;
             _lives = lives;
             _events = events;
             _registry = registry;
@@ -55,7 +57,7 @@ namespace Rii.Game.Enemies
         private void OnDied(Enemy enemy)
         {
             Despawn(enemy);
-            _wallet.Add(enemy.Config.Reward);
+            _wallet.Add(_bonus.Apply(enemy.Config.Reward));
             _events.RaiseEnemyKilled(CellMath.CellAt(enemy.Position));
             Resolved?.Invoke(enemy);
         }

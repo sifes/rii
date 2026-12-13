@@ -26,6 +26,7 @@ namespace Rii.EditorTools
         private const string TowerAssetPrefix = DataFolder + "/Tower_";
         private const string EnemyAssetPrefix = DataFolder + "/Enemy_";
         private const string WavesAssetPath = DataFolder + "/Waves_Level1.asset";
+        private const string DirectorAssetPath = DataFolder + "/Director.asset";
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
 
         // Порядок магазину й клавіш 1–4.
@@ -77,7 +78,7 @@ namespace Rii.EditorTools
 
             SceneParts.CreateCamera(new Vector2(level.Width - 1, level.Height - 1) * 0.5f, level.Height * 0.5f + CameraMargin);
             CreateGlobalLight();
-            CreateSession(level, LoadWaves(), towers, enemies, UiAssetsBuilder.LoadOrBuild());
+            CreateSession(level, LoadWaves(), LoadDirector(), towers, enemies, UiAssetsBuilder.LoadOrBuild());
             EditorSceneManager.SaveScene(scene, LevelScenePath);
         }
 
@@ -107,6 +108,9 @@ namespace Rii.EditorTools
         private static WaveConfig LoadWaves() =>
             SceneParts.LoadOrCreate(WavesAssetPath, ScriptableObject.CreateInstance<WaveConfig>);
 
+        private static DirectorConfig LoadDirector() =>
+            SceneParts.LoadOrCreate(DirectorAssetPath, ScriptableObject.CreateInstance<DirectorConfig>);
+
         private static void CreateGlobalLight()
         {
             var go = new GameObject("Global Light 2D");
@@ -114,8 +118,8 @@ namespace Rii.EditorTools
             light.lightType = Light2D.LightType.Global;
         }
 
-        private static void CreateSession(LevelConfig level, WaveConfig waves, TowerConfig[] towers,
-            EnemyConfig[] enemies, UiTheme theme)
+        private static void CreateSession(LevelConfig level, WaveConfig waves, DirectorConfig director,
+            TowerConfig[] towers, EnemyConfig[] enemies, UiTheme theme)
         {
             var go = new GameObject("GameSession");
             var session = go.AddComponent<GameSession>();
@@ -123,6 +127,7 @@ namespace Rii.EditorTools
             var serialized = new SerializedObject(session);
             SceneParts.Connect(serialized.FindProperty("level"), level);
             SceneParts.Connect(serialized.FindProperty("waves"), waves);
+            SceneParts.Connect(serialized.FindProperty("director"), director);
             SceneParts.ConnectAll(serialized.FindProperty("towers"), towers);
             SceneParts.ConnectAll(serialized.FindProperty("enemies"), enemies);
             SceneParts.Connect(serialized.FindProperty("theme"), theme);

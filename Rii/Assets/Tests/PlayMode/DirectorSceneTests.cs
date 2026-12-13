@@ -58,13 +58,14 @@ namespace Rii.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Restart_FactorStartsOver()
+        public IEnumerator Restart_ForgetsEverything()
         {
             for (var i = 0; i < 3; i++)
                 PassWave();
             _session.Waves.StartWaveNow();
             _session.Lives.Lose(3);
             PassWave();
+            Assert.That(Director.Counter, Is.Not.Null);
 
             _session.Restart();
             yield return null;
@@ -72,6 +73,8 @@ namespace Rii.Tests.PlayMode
             AfterLoad();
 
             Assert.That(Director.FactorByWave.Single(), Is.EqualTo(1f));
+            Assert.That(Director.Counter, Is.Null);
+            Assert.That(Director.LastReport, Is.Null);
         }
     }
 }

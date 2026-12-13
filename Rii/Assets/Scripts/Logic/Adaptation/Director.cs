@@ -36,6 +36,15 @@ namespace Rii.Adaptation
         /// <summary>Коефіцієнт складності k для хвилі, що готується або йде.</summary>
         public float Factor { get; private set; }
 
+        /// <summary>Ворог, якого Рій додає проти головної вежі гравця; null — контрпіку немає.</summary>
+        public EnemyKind? Counter { get; private set; }
+
+        /// <summary>Підсумок попередньої хвилі; null, поки перша не закінчилася.</summary>
+        public WaveReport LastReport { get; private set; }
+
+        /// <summary>Вимоги до хвилі, що готується.</summary>
+        public WaveDemand Demand => new WaveDemand(Factor, Counter, _rules.Counter.BudgetPercent);
+
         /// <summary>k кожної хвилі, починаючи з першої.</summary>
         public IReadOnlyList<float> FactorByWave => _factorByWave;
 
@@ -67,7 +76,16 @@ namespace Rii.Adaptation
             RewardBonusPercent = 0;
             if (report.Wave > _rules.LearningWaves)
                 React(report);
+            Counter = report.Wave >= _rules.LearningWaves ? CounterTo(report) : null;
+            LastReport = report;
             _factorByWave.Add(Factor);
+        }
+
+        private EnemyKind? CounterTo(WaveReport report)
+        {
+            if (!(report.MainTower is { } tower) || report.MainTowerShare * 100f <= _rules.Counter.DamagePercent + Epsilon)
+                return null;
+            return _rules.Counter.AnswerTo(tower);
         }
 
         private void React(WaveReport report)

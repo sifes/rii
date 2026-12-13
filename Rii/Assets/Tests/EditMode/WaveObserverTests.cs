@@ -28,7 +28,7 @@ namespace Rii.Tests
             _events = new GameEvents();
             _lives = new CoreLives(20);
             _waves = new WaveCycle(rules,
-                new MixPlanner(rules, 1f, prices, new[] { new MixShare(kind, 1, kind == EnemyKind.Bit ? 0 : 100) }, 0),
+                new MixPlanner(rules, () => new WaveDemand(1f), prices, new[] { new MixShare(kind, 1, kind == EnemyKind.Bit ? 0 : 100) }, 0),
                 new Wallet(0), _lives);
             _observer = new WaveObserver(_events, _lives, _waves, _ => health, () => _dps);
             _waves.WaveEnded += _ => _report = _observer.Report();

@@ -67,11 +67,12 @@ namespace Rii.Tests.PlayMode
                 RunWhile(WavePhase.Attack, killAtOnce: true);
             }
 
-            // Склад усіх 15 хвиль за частками: 603 вороги, нагород на 2724 золота.
-            Assert.That(killed, Is.EqualTo(603));
+            // Усіх убито «Лазером», тож із 4-ї хвилі контрпік заміняє частину Бітів Щитами.
+            // Разом за 15 хвиль: 515 ворогів, нагород на 2592 золота. Веж немає, тому k = 1.
+            Assert.That(killed, Is.EqualTo(515));
             Assert.That(bosses, Is.EqualTo(1));
             Assert.That(_session.Waves.Phase, Is.EqualTo(WavePhase.Victory));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 + 2724 + 15 * 25));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 + 2592 + 15 * 25));
             Assert.That(_session.Lives.Current, Is.EqualTo(20));
         }
 
