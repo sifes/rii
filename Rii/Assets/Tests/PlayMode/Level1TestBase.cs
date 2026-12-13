@@ -43,6 +43,15 @@ namespace Rii.Tests.PlayMode
         /// <summary>Випускає Біта поза хвилею.</summary>
         protected Enemy SpawnBit() => _session.Spawner.Spawn(_session.EnemyConfigOf(EnemyKind.Bit));
 
+        /// <summary>Біт на прямому маршруті, за x клітинок від входу.</summary>
+        protected Enemy BitAt(float x)
+        {
+            var bit = SpawnBit();
+            bit.Tick(x / bit.Config.Speed);
+            Assert.That(bit.Position.x, Is.EqualTo(x).Within(1e-3f));
+            return bit;
+        }
+
         /// <summary>Зберігає кадр камери в Logs/snapshots для перегляду очима.</summary>
         protected IEnumerator SaveSnapshot(string fileName)
         {

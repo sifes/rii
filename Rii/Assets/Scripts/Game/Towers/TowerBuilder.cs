@@ -75,7 +75,7 @@ namespace Rii.Game.Towers
             var go = new GameObject($"{Selected.Kind} {cell.x},{cell.y}");
             go.transform.SetParent(transform, false);
             var tower = AddTower(go, Selected.Kind);
-            tower.Init(Selected, cell, _enemies, _shapes);
+            tower.Init(Selected, cell, _enemies, _wallet, _shapes);
             _towers.Add(cell, tower);
 
             _events.RaiseTowerPlaced(cell, Selected.Kind);
@@ -88,7 +88,9 @@ namespace Rii.Game.Towers
             {
                 case TowerKind.Laser: return go.AddComponent<LaserTower>();
                 case TowerKind.Impulse: return go.AddComponent<ImpulseTower>();
-                default: throw new ArgumentOutOfRangeException(nameof(kind), kind, "Для цієї вежі немає коду");
+                case TowerKind.Lag: return go.AddComponent<LagTower>();
+                case TowerKind.Miner: return go.AddComponent<MinerTower>();
+                default: throw new ArgumentOutOfRangeException(nameof(kind), kind, "Невідома вежа");
             }
         }
 

@@ -47,6 +47,20 @@ namespace Rii.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Keys3And4_SelectLagAndMiner()
+        {
+            yield return Press(_keyboard.digit3Key);
+            Assert.That(_session.TowerBuilder.Selected.Kind, Is.EqualTo(TowerKind.Lag));
+
+            yield return Press(_keyboard.digit4Key);
+            Assert.That(_session.TowerBuilder.Selected.Kind, Is.EqualTo(TowerKind.Miner));
+
+            // Майнер не стріляє, тож кола дальності в нього немає.
+            yield return PointAt(Cell);
+            Assert.That(_session.RangeIndicator.IsVisible, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator SelectionStays_SecondClickPlacesAnother()
         {
             yield return Press(_keyboard.digit1Key);

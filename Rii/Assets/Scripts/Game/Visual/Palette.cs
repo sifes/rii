@@ -12,6 +12,7 @@ namespace Rii.Game.Visual
         public static readonly Color Cell = new Color32(0x17, 0x21, 0x42, 0xFF);
         public static readonly Color Player = new Color32(0x2E, 0xE6, 0xD6, 0xFF);
         public static readonly Color Swarm = new Color32(0xE2, 0x33, 0x6B, 0xFF);
+        public static readonly Color SwarmSlowed = new Color32(0xF3, 0xA6, 0xC0, 0xFF);
         public static readonly Color Gold = new Color32(0xFF, 0xD2, 0x3F, 0xFF);
         public static readonly Color Hover = new Color(1f, 1f, 1f, 0.55f);
         public static readonly Color Route = new Color(Swarm.r, Swarm.g, Swarm.b, 0.75f);

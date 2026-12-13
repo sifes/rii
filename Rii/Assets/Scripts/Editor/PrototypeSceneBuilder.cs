@@ -29,7 +29,7 @@ namespace Rii.EditorTools
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
 
         // Порядок магазину й клавіш 1–4.
-        private static readonly TowerKind[] Towers = { TowerKind.Laser, TowerKind.Impulse };
+        private static readonly TowerKind[] Towers = { TowerKind.Laser, TowerKind.Impulse, TowerKind.Lag, TowerKind.Miner };
 
         // Запас навколо поля, щоб його було видно в редакторі; у грі кадр припасовує CameraFitter.
         private const float CameraMargin = 1.5f;
