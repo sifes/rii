@@ -35,6 +35,9 @@ namespace Rii.Game.Visual
 
         /// <summary>Тло вибраної картки й увімкненої кнопки.</summary>
         public static readonly Color ActiveFill = new Color32(0x17, 0x42, 0x4F, 0xFF);
+
+        /// <summary>Тло стану «Адаптація»: чверть кольору Рою на панелі.</summary>
+        public static readonly Color AdaptingFill = new Color32(0x45, 0x20, 0x43, 0xFF);
         public static readonly Color HintFill = new Color32(0x26, 0x2A, 0x37, 0xFF);
         public static readonly Color Shade = new Color32(0x06, 0x09, 0x17, 0xCC);
     }

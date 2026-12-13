@@ -80,11 +80,21 @@ namespace Rii.Game
         /// <summary>Прогнозований маршрут Біта від входу до Ядра або null, якщо прохід закрито.</summary>
         public IReadOnlyList<Vector2Int> Route { get; private set; }
 
+        /// <summary>Чим прогнозований маршрут відрізняється від найкоротшого.</summary>
+        public RouteTrend RouteTrend { get; private set; }
+
+        /// <summary>Прогноз маршруту перераховано.</summary>
+        public event Action RouteChanged;
+
         /// <summary>Перераховує прогноз маршруту й оновлює пунктир.</summary>
         public void RefreshRoute()
         {
             Route = Navigator.FindPathFromEntrance(EnemyConfigOf(EnemyKind.Bit).DangerWeight);
+            RouteTrend = Route == null
+                ? RouteTrend.Shortest
+                : RouteTrends.Describe(Route, Navigator.FindPathFromEntrance(caution: 0f));
             RoutePreview.Show(Route);
+            RouteChanged?.Invoke();
         }
 
         public EnemyConfig EnemyConfigOf(EnemyKind kind) => enemies.First(config => config.Kind == kind);
@@ -179,6 +189,7 @@ namespace Rii.Game
 #if UNITY_EDITOR
             CreateChild<DebugKeys>("DebugKeys").Init(Wallet, Enemies);
 #endif
+            RefreshRoute();
             if (theme != null)
             {
                 Hud = CreateChild<Hud>("Hud");
@@ -188,7 +199,6 @@ namespace Rii.Game
 
             Events.TowerPlaced += OnTowerPlaced;
             Events.EnemyDamaged += OnEnemyDamaged;
-            RefreshRoute();
 
             var fitter = camera.GetComponent<CameraFitter>();
             if (fitter == null)
