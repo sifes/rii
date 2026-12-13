@@ -40,17 +40,21 @@ namespace Rii.Tests.PlayMode
         protected void SelectTower(TowerKind kind) =>
             _session.TowerBuilder.Select(_session.TowerConfigs.First(config => config.Kind == kind));
 
-        /// <summary>Випускає Біта поза хвилею.</summary>
-        protected Enemy SpawnBit() => _session.Spawner.Spawn(_session.EnemyConfigOf(EnemyKind.Bit));
+        /// <summary>Випускає ворога поза хвилею.</summary>
+        protected Enemy Spawn(EnemyKind kind) => _session.Spawner.Spawn(_session.EnemyConfigOf(kind));
 
-        /// <summary>Біт на прямому маршруті, за x клітинок від входу.</summary>
-        protected Enemy BitAt(float x)
+        protected Enemy SpawnBit() => Spawn(EnemyKind.Bit);
+
+        /// <summary>Ворог на прямому маршруті, за x клітинок від входу.</summary>
+        protected Enemy EnemyAt(EnemyKind kind, float x)
         {
-            var bit = SpawnBit();
-            bit.Tick(x / bit.Config.Speed);
-            Assert.That(bit.Position.x, Is.EqualTo(x).Within(1e-3f));
-            return bit;
+            var enemy = Spawn(kind);
+            enemy.Tick(x / enemy.Config.Speed);
+            Assert.That(enemy.Position.x, Is.EqualTo(x).Within(1e-3f));
+            return enemy;
         }
+
+        protected Enemy BitAt(float x) => EnemyAt(EnemyKind.Bit, x);
 
         /// <summary>Зберігає кадр камери в Logs/snapshots для перегляду очима.</summary>
         protected IEnumerator SaveSnapshot(string fileName)

@@ -39,6 +39,9 @@ namespace Rii.Game
         public IReadOnlyList<TowerConfig> TowerConfigs => towers;
 
         public IReadOnlyList<EnemyConfig> EnemyConfigs => enemies;
+        /// <summary>Складність рівня: від неї залежить бюджет хвиль.</summary>
+        public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
+
         public GridMap Grid { get; private set; }
         public Wallet Wallet { get; private set; }
         public CoreLives Lives { get; private set; }
@@ -73,7 +76,8 @@ namespace Rii.Game
         /// Задає конфіги з коду, без сцени. Викликати до Awake, тобто поки об'єкт неактивний.
         /// </summary>
         public void Configure(LevelConfig levelConfig, WaveConfig waveConfig,
-            TowerConfig[] towerConfigs, EnemyConfig[] enemyConfigs)
+            TowerConfig[] towerConfigs, EnemyConfig[] enemyConfigs,
+            Difficulty difficulty = Difficulty.Normal)
         {
             if (Grid != null)
                 throw new InvalidOperationException("Сесію вже запущено: конфіги треба задати до активації об'єкта");
@@ -82,6 +86,7 @@ namespace Rii.Game
             waves = waveConfig;
             towers = towerConfigs;
             enemies = enemyConfigs;
+            Difficulty = difficulty;
         }
 
         private void Awake()
@@ -127,13 +132,18 @@ namespace Rii.Game
             Spawner.Init(Grid, Wallet, Lives, Events, Enemies, _shapes);
 
             var rules = waves.ToRules();
-            Waves = new WaveCycle(rules, new BitsOnlyPlanner(rules, EnemyConfigOf(EnemyKind.Bit).BudgetCost), Wallet, Lives);
+            var planner = new MixPlanner(rules, DifficultyRules.StartFactor(Difficulty),
+                enemies.ToDictionary(config => config.Kind, config => config.Price), waves.Mix, waves.BossWave);
+            Waves = new WaveCycle(rules, planner, Wallet, Lives);
             Waves.PhaseChanged += OnPhaseChanged;
             WaveRunner = CreateChild<WaveRunner>("Waves");
             WaveRunner.Init(Waves, Spawner, enemies);
 
             CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves);
 
+#if UNITY_EDITOR
+            CreateChild<DebugKeys>("DebugKeys").Init(Wallet, Enemies);
+#endif
             CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, Waves, TowerBuilder, towers, Restart);
 
             Events.TowerPlaced += OnTowerPlaced;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Rii.Waves;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -19,6 +20,9 @@ namespace Rii.Game.Visual
         private const float RangeFill = 0.12f;
         private const float BlastRim = 0.03f;
         private const float BlastFill = 0.35f;
+        private const int StarResolution = 128;
+        private const int StarPoints = 8;
+        private const float StarInner = 0.33f;
 
         private readonly List<Object> _owned = new List<Object>();
 
@@ -53,6 +57,15 @@ namespace Rii.Game.Visual
             });
             Hourglass = Create("Hourglass", (u, v) => Edge(Mathf.Abs(v) * 0.95f + 0.04f - Mathf.Abs(u)));
             Cross = Create("Cross", (u, v) => Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)) <= 0.2f ? 1f : 0f);
+            Triangle = Create("Triangle", (u, v) => Edge(Mathf.Min(v + 0.43f, (0.5f - v) * 0.48f - Mathf.Abs(u) * 0.88f)));
+            Hexagon = Create("Hexagon", (u, v) =>
+                Edge(0.43f - Mathf.Max(Mathf.Abs(u), Mathf.Abs(u) * 0.5f + Mathf.Abs(v) * 0.866f)));
+            Star = Create("Star", (u, v) =>
+            {
+                var turn = Mathf.Repeat(Mathf.Atan2(v, u) / (2f * Mathf.PI) * StarPoints, 1f);
+                var tip = Mathf.Abs(turn - 0.5f) * 2f;
+                return Edge(Mathf.Lerp(StarInner, 0.5f, tip) - Mathf.Sqrt(u * u + v * v));
+            }, StarResolution);
         }
 
         public Sprite Square { get; }
@@ -68,6 +81,12 @@ namespace Rii.Game.Visual
 
         /// <summary>Кільце з точкою в центрі — силует Імпульсу.</summary>
         public Sprite Target { get; }
+
+        public Sprite Triangle { get; }
+        public Sprite Hexagon { get; }
+
+        /// <summary>Восьмикутна зірка — силует боса.</summary>
+        public Sprite Star { get; }
 
         /// <summary>Пісочний годинник — силует Лага.</summary>
         public Sprite Hourglass { get; }
@@ -96,6 +115,20 @@ namespace Rii.Game.Visual
                     Object.Destroy(owned);
             }
             _owned.Clear();
+        }
+
+        /// <summary>Тимчасовий силует ворога, щоб типи різнилися без кольору.</summary>
+        public Sprite ForEnemy(EnemyKind kind)
+        {
+            switch (kind)
+            {
+                case EnemyKind.Bit: return Circle;
+                case EnemyKind.Jumper: return Triangle;
+                case EnemyKind.Shield: return Hexagon;
+                case EnemyKind.Swarm: return Diamond;
+                case EnemyKind.Boss: return Star;
+                default: throw new ArgumentOutOfRangeException(nameof(kind), kind, "Невідомий ворог");
+            }
         }
 
         // Альфа з м'яким краєм завширшки в один піксель.
