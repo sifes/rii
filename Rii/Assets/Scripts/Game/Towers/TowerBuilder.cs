@@ -29,6 +29,9 @@ namespace Rii.Game.Towers
 
         public IReadOnlyCollection<LaserTower> Towers => _towers.Values;
 
+        /// <summary>Рівень закінчено: вежі більше не ставляться.</summary>
+        public bool IsLocked { get; set; }
+
         public void Init(GridMap grid, Wallet wallet, GameEvents events, EnemyRegistry enemies,
             ShapeFactory shapes, CellHighlighter highlighter, TowerConfig selected)
         {
@@ -47,12 +50,12 @@ namespace Rii.Game.Towers
         public PlacementResult Check(Vector2Int cell) => PlacementRules.Check(_grid, cell, _enemies.OccupiedCells());
 
         public bool CanPlace(Vector2Int cell) =>
-            _wallet.CanAfford(_selected.Cost) && Check(cell) == PlacementResult.Ok;
+            !IsLocked && _wallet.CanAfford(_selected.Cost) && Check(cell) == PlacementResult.Ok;
 
         /// <returns>true, якщо вежу поставлено.</returns>
         public bool TryPlace(Vector2Int cell)
         {
-            if (Check(cell) != PlacementResult.Ok || !_wallet.TrySpend(_selected.Cost))
+            if (IsLocked || Check(cell) != PlacementResult.Ok || !_wallet.TrySpend(_selected.Cost))
                 return false;
 
             _grid.SetBlocked(cell, true);

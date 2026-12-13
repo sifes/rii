@@ -30,7 +30,7 @@ namespace Rii.Tests.PlayMode
         {
             Record();
             PlaceLaser(3, 3);
-            _session.SpawnTestBit();
+            SpawnBit();
 
             RunUntilFieldIsEmpty();
 
@@ -51,7 +51,7 @@ namespace Rii.Tests.PlayMode
             PlaceLaser(1, 5);
             PlaceLaser(2, 3);
             PlaceLaser(2, 5);
-            _session.SpawnTestBit();
+            SpawnBit();
 
             // Усі чотири готові й дістають до входу: трьох пострілів досить, четвертий не має цілі.
             TickTowers(Step);
@@ -66,7 +66,7 @@ namespace Rii.Tests.PlayMode
         public void DeadBit_CannotReachCoreOrDieAgain()
         {
             Record();
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
 
             bit.TakeDamage(100f, TowerKind.Laser);
             bit.TakeDamage(100f, TowerKind.Laser);
@@ -82,9 +82,9 @@ namespace Rii.Tests.PlayMode
         public void Laser_ShootsLeader()
         {
             var tower = PlaceLaser(3, 3);
-            var leader = _session.SpawnTestBit();
+            var leader = SpawnBit();
             leader.Tick(1.5f);
-            var follower = _session.SpawnTestBit();
+            var follower = SpawnBit();
             follower.Tick(0.75f);
 
             tower.Tick(Step);
@@ -98,7 +98,7 @@ namespace Rii.Tests.PlayMode
         {
             Record();
             var tower = PlaceLaser(10, 0);
-            _session.SpawnTestBit();
+            SpawnBit();
 
             for (var i = 0; i < 100; i++)
                 tower.Tick(Step);
@@ -111,7 +111,7 @@ namespace Rii.Tests.PlayMode
         public void Beam_IsVisibleShortly()
         {
             var tower = PlaceLaser(1, 3);
-            _session.SpawnTestBit();
+            SpawnBit();
 
             tower.Tick(Step);
             Assert.That(tower.IsBeamVisible, Is.True);
@@ -140,7 +140,7 @@ namespace Rii.Tests.PlayMode
         public IEnumerator Laser_KillsBitByItself()
         {
             PlaceLaser(3, 3);
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
 
             yield return new WaitForSeconds(2.5f);
 
@@ -152,9 +152,9 @@ namespace Rii.Tests.PlayMode
         public IEnumerator Snapshot_Combat_SavedToLogs()
         {
             PlaceLaser(4, 3);
-            var leader = _session.SpawnTestBit();
+            var leader = SpawnBit();
             leader.Tick(1.8f);
-            _session.SpawnTestBit().Tick(1f);
+            SpawnBit().Tick(1f);
             leader.TakeDamage(10f, TowerKind.Laser);
 
             _session.Highlighter.ShowAt(new Vector2Int(4, 3));

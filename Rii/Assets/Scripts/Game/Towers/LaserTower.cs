@@ -66,6 +66,13 @@ namespace Rii.Game.Towers
                 Tick(Time.deltaTime);
         }
 
+        // Коли рівень закінчено, вежу вимикають: промінь не має застигнути на полі.
+        private void OnDisable()
+        {
+            if (_beam != null)
+                _beam.enabled = false;
+        }
+
         private void ShowBeam(Vector2 to)
         {
             var offset = to - _position;

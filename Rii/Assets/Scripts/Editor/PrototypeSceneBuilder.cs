@@ -22,6 +22,7 @@ namespace Rii.EditorTools
         private const string LevelAssetPath = DataFolder + "/Level1_Gateway.asset";
         private const string LaserAssetPath = DataFolder + "/Tower_Laser.asset";
         private const string BitAssetPath = DataFolder + "/Enemy_Bit.asset";
+        private const string WavesAssetPath = DataFolder + "/Waves_Level1.asset";
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
 
         // Запас навколо поля під майбутній HUD, у клітинках; точне припасування камери — крок 2.
@@ -42,10 +43,11 @@ namespace Rii.EditorTools
             var level = LoadOrCreate<LevelConfig>(LevelAssetPath);
             var laser = LoadOrCreate<TowerConfig>(LaserAssetPath);
             var bit = LoadOrCreate<EnemyConfig>(BitAssetPath);
+            var waves = LoadOrCreate<WaveConfig>(WavesAssetPath);
 
             CreateCamera(level);
             CreateGlobalLight();
-            CreateSession(level, laser, bit);
+            CreateSession(level, waves, laser, bit);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -76,13 +78,14 @@ namespace Rii.EditorTools
             light.lightType = Light2D.LightType.Global;
         }
 
-        private static void CreateSession(LevelConfig level, TowerConfig laser, EnemyConfig bit)
+        private static void CreateSession(LevelConfig level, WaveConfig waves, TowerConfig laser, EnemyConfig bit)
         {
             var go = new GameObject("GameSession");
             var session = go.AddComponent<GameSession>();
 
             var serialized = new SerializedObject(session);
             Connect(serialized, "level", level);
+            Connect(serialized, "waves", waves);
             Connect(serialized, "laser", laser);
             Connect(serialized, "bit", bit);
             serialized.ApplyModifiedPropertiesWithoutUndo();
