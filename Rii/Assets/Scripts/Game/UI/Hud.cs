@@ -45,6 +45,7 @@ namespace Rii.Game.UI
         public UiCanvas Canvas { get; private set; }
         public ShopPanel Shop { get; private set; }
         public HintBar Hint { get; private set; }
+        public PauseMenu Pause { get; private set; }
         public ResultScreen Result { get; private set; }
         public UiButton StartWaveButton { get; private set; }
         public UiButton FastButton { get; private set; }
@@ -66,7 +67,9 @@ namespace Rii.Game.UI
             BuildTopBar(root);
             BuildBottomBar(root, session, towerShapes);
             Result = _ui.Group(root, "Result").Stretch().gameObject.AddComponent<ResultScreen>();
-            Result.Init(_ui, session.Restart);
+            Result.Init(_ui, session);
+            Pause = _ui.Group(root, "PauseMenu").Stretch().gameObject.AddComponent<PauseMenu>();
+            Pause.Init(_ui, session.Settings, () => _speed.SetPaused(false), session.Restart, session.ExitToMenu);
 
             _wallet.Changed += ShowGold;
             _lives.Changed += ShowLives;
@@ -154,7 +157,7 @@ namespace Rii.Game.UI
             StartWaveButton = _ui.Button(actions, "StartWave", string.Empty, 19f, _waves.StartWaveNow).PlaceRow(0f, 48f);
             FastButton = _ui.Button(actions, "Fast", "×2", 18f, _speed.ToggleFast)
                 .Place(Vector2.zero, 0f, 0f, SmallButtonWidth, 40f);
-            PauseButton = _ui.Button(actions, "Pause", string.Empty, 18f, () => _speed.SetPaused(!_speed.IsPaused))
+            PauseButton = _ui.Button(actions, "Pause", string.Empty, 18f, () => _speed.SetPaused(true))
                 .Place(new Vector2(1f, 0f), 0f, 0f, SmallButtonWidth, 40f);
             AddPauseBar(-4.5f);
             AddPauseBar(4.5f);
@@ -171,7 +174,8 @@ namespace Rii.Game.UI
         private void ShowSpeed()
         {
             FastButton.SetStyle(_speed.IsFast ? ButtonStyle.Active : ButtonStyle.Normal);
-            PauseButton.SetStyle(_speed.IsPaused ? ButtonStyle.Active : ButtonStyle.Normal);
+            if (Pause.IsVisible != _speed.IsPaused)
+                Pause.SetVisible(_speed.IsPaused);
         }
 
         private void ShowPhase(WavePhase phase)
@@ -188,7 +192,7 @@ namespace Rii.Game.UI
 
             Hint.ShowFor(_waves.Wave);
             if (_waves.IsFinished)
-                Result.Show(phase == WavePhase.Victory, _waves.Wave);
+                Result.Show(phase == WavePhase.Victory);
         }
 
         private void ShowCounter()

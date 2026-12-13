@@ -10,6 +10,8 @@ namespace Rii.Tests.PlayMode
     /// <summary>Перед кожним тестом заново завантажує рівень 1.</summary>
     public abstract class Level1TestBase : SceneTestBase
     {
+        private const float LethalDamage = 100000f;
+
         protected GameSession _session;
 
         protected override string SceneName => "Level1_Gateway";
@@ -42,5 +44,17 @@ namespace Rii.Tests.PlayMode
         }
 
         protected Enemy BitAt(float x) => EnemyAt(EnemyKind.Bit, x);
+
+        /// <summary>Проводить хвилю, вбиваючи кожного ворога одразу після виходу.</summary>
+        protected void PassWave(TowerKind killer = TowerKind.Impulse)
+        {
+            _session.Waves.StartWaveNow();
+            while (_session.Waves.Phase == WavePhase.Attack)
+            {
+                _session.Waves.Tick(0.5f);
+                foreach (var enemy in _session.Enemies.Alive.ToArray())
+                    enemy.TakeDamage(LethalDamage, killer);
+            }
+        }
     }
 }

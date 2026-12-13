@@ -56,6 +56,14 @@ namespace Rii.Game.UI
             return panel;
         }
 
+        /// <summary>Вікно поверх гри: панель із товстою рамкою.</summary>
+        public Image Window(Transform parent, string name, Color color, out Image frame)
+        {
+            var window = Panel(parent, name, color, Shapes.Panel);
+            frame = Panel(window.transform, "Frame", Palette.Line, Shapes.BoldFrame).Stretch();
+            return window;
+        }
+
         /// <summary>Смужка заввишки height із круглими кінцями; за ширини height — круг.</summary>
         public Image Pill(Transform parent, string name, Color color, float height, bool blocksClicks = false)
         {
@@ -135,19 +143,25 @@ namespace Rii.Game.UI
             var button = panel.gameObject.AddComponent<Button>();
             button.targetGraphic = light;
             button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
-            button.colors = new ColorBlock
-            {
-                normalColor = White(0f),
-                highlightedColor = White(0.08f),
-                pressedColor = White(0.18f),
-                selectedColor = White(0f),
-                disabledColor = White(0f),
-                colorMultiplier = 1f,
-                fadeDuration = 0.08f,
-            };
+            button.colors = LightOn(isBright: false);
             button.onClick.AddListener(() => onClick());
             return button;
         }
+
+        /// <summary>
+        /// Підсвітка під курсором. Кольори змішуються в лінійному просторі, де біле на темному
+        /// видно набагато сильніше, тому темним кнопкам його треба вдесятеро менше.
+        /// </summary>
+        public static ColorBlock LightOn(bool isBright) => new ColorBlock
+        {
+            normalColor = White(0f),
+            highlightedColor = White(isBright ? 0.2f : 0.015f),
+            pressedColor = White(isBright ? 0.4f : 0.04f),
+            selectedColor = White(0f),
+            disabledColor = White(0f),
+            colorMultiplier = 1f,
+            fadeDuration = 0.08f,
+        };
 
         private static Color White(float alpha) => new Color(1f, 1f, 1f, alpha);
     }

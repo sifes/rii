@@ -22,6 +22,8 @@ namespace Rii.Game.UI
     /// </summary>
     public sealed class MainMenu : MonoBehaviour
     {
+        public const string SceneName = "MainMenu";
+
         private const float HomeLeft = 96f;
         private const float HomeButtonWidth = 320f;
         private const float HomeButtonHeight = 52f;

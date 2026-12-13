@@ -16,6 +16,11 @@ namespace Rii.Economy
 
         public int Gold { get; private set; }
 
+        /// <summary>Усе зароблене за рівень, без стартового золота.</summary>
+        public int TotalEarned { get; private set; }
+
+        public int TotalSpent { get; private set; }
+
         public bool CanAfford(int amount)
         {
             RequireNonNegative(amount, nameof(amount));
@@ -29,6 +34,7 @@ namespace Rii.Economy
                 return false;
 
             Gold -= amount;
+            TotalSpent += amount;
             Changed?.Invoke(Gold);
             return true;
         }
@@ -37,6 +43,7 @@ namespace Rii.Economy
         {
             RequireNonNegative(amount, nameof(amount));
             Gold += amount;
+            TotalEarned += amount;
             Changed?.Invoke(Gold);
         }
 

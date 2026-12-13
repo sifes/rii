@@ -2,7 +2,6 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using Rii.Game;
-using Rii.Game.Enemies;
 using Rii.Game.UI;
 using Rii.Waves;
 using UnityEngine;
@@ -143,21 +142,6 @@ namespace Rii.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Pause_StopsTimer_AndWorksWhilePaused()
-        {
-            yield return Click(Hud.PauseButton);
-            Assert.That(Time.timeScale, Is.Zero);
-
-            var left = _session.Waves.BuildTimeLeft;
-            yield return null;
-            yield return null;
-            Assert.That(_session.Waves.BuildTimeLeft, Is.EqualTo(left));
-
-            yield return Click(Hud.PauseButton);
-            Assert.That(Time.timeScale, Is.EqualTo(1f));
-        }
-
-        [UnityTest]
         public IEnumerator Restart_FromFastGame_StartsAtNormalSpeed()
         {
             yield return Press(_keyboard.fKey);
@@ -254,18 +238,5 @@ namespace Rii.Tests.PlayMode
             foreach (var (x, row) in cells)
                 Assert.That(_session.TowerBuilder.TryPlace(new Vector2Int(x, 8 - row)), Is.True, $"{kind} {x},{row}");
         }
-
-        private void PassWave()
-        {
-            _session.Waves.StartWaveNow();
-            while (_session.Waves.Phase == WavePhase.Attack)
-            {
-                _session.Waves.Tick(0.5f);
-                foreach (var enemy in _session.Enemies.Alive.ToArray())
-                    Kill(enemy);
-            }
-        }
-
-        private static void Kill(Enemy enemy) => enemy.TakeDamage(100000f, TowerKind.Impulse);
     }
 }

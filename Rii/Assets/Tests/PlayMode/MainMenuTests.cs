@@ -137,6 +137,9 @@ namespace Rii.Tests.PlayMode
         public IEnumerator Snapshots_SavedToLogs()
         {
             yield return SaveSnapshot("menu-home.png");
+            yield return _input.PointAt(TestInput.ScreenPointOf(_menu.AuthorsButton));
+            yield return new WaitForSeconds(0.3f);
+            yield return SaveSnapshot("menu-hover.png");
             yield return _input.Click(_menu.PlayButton);
             yield return SaveSnapshot("menu-levels.png");
             yield return _input.Click(_menu.LevelSelect.BackButton);
