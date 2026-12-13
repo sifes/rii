@@ -38,7 +38,8 @@ namespace Rii.Tests.PlayMode
             var go = new GameObject("GameSession");
             go.SetActive(false);
             _session = go.AddComponent<GameSession>();
-            _session.Configure(Config<LevelConfig>(), Config<WaveConfig>(), Config<TowerConfig>(), Config<EnemyConfig>());
+            _session.Configure(Config<LevelConfig>(), Config<WaveConfig>(),
+                new[] { Config<TowerConfig>() }, new[] { Config<EnemyConfig>() });
             go.SetActive(true);
         }
 

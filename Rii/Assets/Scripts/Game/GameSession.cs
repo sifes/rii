@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Rii.Economy;
 using Rii.Game.Config;
 using Rii.Game.Debugging;
 using Rii.Game.Enemies;
 using Rii.Game.Grid;
+using Rii.Game.Input;
 using Rii.Game.Navigation;
 using Rii.Game.Towers;
 using Rii.Game.Visual;
@@ -26,13 +28,17 @@ namespace Rii.Game
     {
         [SerializeField] private LevelConfig level;
         [SerializeField] private WaveConfig waves;
-        [SerializeField] private TowerConfig laser;
-        [SerializeField] private EnemyConfig bit;
+        [Tooltip("Порядок у магазині: клавіші 1–4")]
+        [SerializeField] private TowerConfig[] towers;
+        [SerializeField] private EnemyConfig[] enemies;
 
         private ShapeFactory _shapes;
 
         public LevelConfig Level => level;
-        public EnemyConfig Bit => bit;
+        /// <summary>Вежі в порядку магазину й клавіш 1–4.</summary>
+        public IReadOnlyList<TowerConfig> TowerConfigs => towers;
+
+        public IReadOnlyList<EnemyConfig> EnemyConfigs => enemies;
         public GridMap Grid { get; private set; }
         public Wallet Wallet { get; private set; }
         public CoreLives Lives { get; private set; }
@@ -58,28 +64,31 @@ namespace Rii.Game
             RoutePreview.Show(Route);
         }
 
+        public EnemyConfig EnemyConfigOf(EnemyKind kind) => enemies.First(config => config.Kind == kind);
+
         /// <summary>Починає рівень заново.</summary>
         public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 
         /// <summary>
         /// Задає конфіги з коду, без сцени. Викликати до Awake, тобто поки об'єкт неактивний.
         /// </summary>
-        public void Configure(LevelConfig levelConfig, WaveConfig waveConfig, TowerConfig laserConfig, EnemyConfig bitConfig)
+        public void Configure(LevelConfig levelConfig, WaveConfig waveConfig,
+            TowerConfig[] towerConfigs, EnemyConfig[] enemyConfigs)
         {
             if (Grid != null)
                 throw new InvalidOperationException("Сесію вже запущено: конфіги треба задати до активації об'єкта");
 
             level = levelConfig;
             waves = waveConfig;
-            laser = laserConfig;
-            bit = bitConfig;
+            towers = towerConfigs;
+            enemies = enemyConfigs;
         }
 
         private void Awake()
         {
-            if (level == null || waves == null || laser == null || bit == null)
+            if (level == null || waves == null || !IsFilled(towers) || !IsFilled(enemies))
             {
-                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, Лазер або Біт. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
+                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, вежі або вороги. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
                 enabled = false;
                 return;
             }
@@ -109,7 +118,7 @@ namespace Rii.Game
             RoutePreview.Init(_shapes);
 
             TowerBuilder = CreateChild<TowerBuilder>("Towers");
-            TowerBuilder.Init(Grid, Wallet, Events, Enemies, _shapes, Highlighter, laser);
+            TowerBuilder.Init(Grid, Wallet, Events, Enemies, _shapes, Highlighter);
 
             RangeIndicator = CreateChild<RangeIndicator>("RangeIndicator");
             RangeIndicator.Init(Highlighter, TowerBuilder, _shapes);
@@ -118,12 +127,14 @@ namespace Rii.Game
             Spawner.Init(Grid, Wallet, Lives, Events, Enemies, _shapes);
 
             var rules = waves.ToRules();
-            Waves = new WaveCycle(rules, new BitsOnlyPlanner(rules, bit.BudgetCost), Wallet, Lives);
+            Waves = new WaveCycle(rules, new BitsOnlyPlanner(rules, EnemyConfigOf(EnemyKind.Bit).BudgetCost), Wallet, Lives);
             Waves.PhaseChanged += OnPhaseChanged;
             WaveRunner = CreateChild<WaveRunner>("Waves");
-            WaveRunner.Init(Waves, Spawner, new[] { bit });
+            WaveRunner.Init(Waves, Spawner, enemies);
 
-            CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, Waves, Restart);
+            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves);
+
+            CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, Waves, TowerBuilder, towers, Restart);
 
             Events.TowerPlaced += OnTowerPlaced;
             RefreshRoute();
@@ -162,6 +173,9 @@ namespace Rii.Game
             foreach (var tower in TowerBuilder.Towers)
                 tower.enabled = false;
         }
+
+        private static bool IsFilled<T>(T[] configs) where T : ScriptableObject =>
+            configs != null && configs.Length > 0 && configs.All(config => config != null);
 
         private T CreateChild<T>(string childName) where T : Component
         {

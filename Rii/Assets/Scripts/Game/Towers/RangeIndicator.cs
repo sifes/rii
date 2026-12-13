@@ -1,10 +1,14 @@
 using Rii.Game.Grid;
 using Rii.Game.Visual;
+using Rii.Grid;
 using UnityEngine;
 
 namespace Rii.Game.Towers
 {
-    /// <summary>Коло дальності вежі, на яку наведено мишу.</summary>
+    /// <summary>
+    /// Коло дальності під курсором: для поставленої вежі — її власне,
+    /// для решти клітинок — вежі, вибраної для будівництва.
+    /// </summary>
     public sealed class RangeIndicator : MonoBehaviour
     {
         private CellHighlighter _highlighter;
@@ -27,17 +31,18 @@ namespace Rii.Game.Towers
 
         public void Refresh()
         {
-            if (_highlighter.HoveredCell is { } cell && _towers.TryGetTower(cell, out var tower))
-            {
-                var diameter = tower.Config.Range * 2f;
-                _disc.transform.localPosition = tower.transform.localPosition;
-                _disc.transform.localScale = new Vector3(diameter, diameter, 1f);
-                _disc.enabled = true;
-            }
-            else
-            {
-                _disc.enabled = false;
-            }
+            _disc.enabled = false;
+            if (!(_highlighter.HoveredCell is { } cell))
+                return;
+
+            var config = _towers.TryGetTower(cell, out var tower) ? tower.Config : _towers.Selected;
+            if (config == null || config.Range <= 0f)
+                return;
+
+            var diameter = config.Range * 2f;
+            _disc.transform.localPosition = CellMath.CellCenter(cell);
+            _disc.transform.localScale = new Vector3(diameter, diameter, 1f);
+            _disc.enabled = true;
         }
 
         private void LateUpdate()

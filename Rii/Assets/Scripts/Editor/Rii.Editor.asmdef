@@ -3,6 +3,7 @@
     "rootNamespace": "Rii.EditorTools",
     "references": [
         "Rii.Game",
+        "Rii.Logic",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Universal.2D.Runtime"
     ],

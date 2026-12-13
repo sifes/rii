@@ -32,12 +32,32 @@ namespace Rii.Combat
             T best = null;
             foreach (var candidate in candidates)
             {
-                if (!candidate.IsAlive || (candidate.Position - from).sqrMagnitude > range * range)
+                if (!candidate.IsAlive || !IsWithin(candidate.Position, from, range))
                     continue;
                 if (best == null || candidate.RemainingPathLength < best.RemainingPathLength)
                     best = candidate;
             }
             return best;
         }
+
+        /// <summary>Записує в <paramref name="result"/> усіх живих у колі; межа входить.</summary>
+        public static void InRadius<T>(Vector2 from, float radius, IEnumerable<T> candidates, List<T> result)
+            where T : class, ITargetable
+        {
+            if (candidates == null)
+                throw new ArgumentNullException(nameof(candidates));
+            if (result == null)
+                throw new ArgumentNullException(nameof(result));
+
+            result.Clear();
+            foreach (var candidate in candidates)
+            {
+                if (candidate.IsAlive && IsWithin(candidate.Position, from, radius))
+                    result.Add(candidate);
+            }
+        }
+
+        private static bool IsWithin(Vector2 point, Vector2 center, float radius) =>
+            (point - center).sqrMagnitude <= radius * radius;
     }
 }

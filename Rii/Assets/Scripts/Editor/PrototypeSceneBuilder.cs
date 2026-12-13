@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Rii.Game;
 using Rii.Game.Config;
 using Rii.Game.Visual;
@@ -6,13 +8,14 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 namespace Rii.EditorTools
 {
     /// <summary>
     /// Меню «Rii → Зібрати сцену прототипу». Створює відсутні ассети даних з числами GDD
     /// (наявні не чіпає, щоб не втратити підкручений баланс) і щоразу заново збирає
-    /// сцену Level1_Gateway. На етапі 1 сцену руками не редагуємо.
+    /// сцену Level1_Gateway. Сцену руками не редагуємо.
     /// </summary>
     public static class PrototypeSceneBuilder
     {
@@ -20,10 +23,13 @@ namespace Rii.EditorTools
         private const string ScenesFolder = "Assets/Scenes";
         private const string ScenePath = ScenesFolder + "/Level1_Gateway.unity";
         private const string LevelAssetPath = DataFolder + "/Level1_Gateway.asset";
-        private const string LaserAssetPath = DataFolder + "/Tower_Laser.asset";
-        private const string BitAssetPath = DataFolder + "/Enemy_Bit.asset";
+        private const string TowerAssetPrefix = DataFolder + "/Tower_";
+        private const string EnemyAssetPrefix = DataFolder + "/Enemy_";
         private const string WavesAssetPath = DataFolder + "/Waves_Level1.asset";
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
+
+        // Порядок магазину й клавіш 1–4.
+        private static readonly TowerKind[] Towers = { TowerKind.Laser, TowerKind.Impulse };
 
         // Запас навколо поля, щоб його було видно в редакторі; у грі кадр припасовує CameraFitter.
         private const float CameraMargin = 1.5f;
@@ -40,14 +46,16 @@ namespace Rii.EditorTools
             // Спершу нова сцена, потім ассет: NewScene вивантажує вже завантажені ассети,
             // і посилання на них збереглося б у сцені порожнім.
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var level = LoadOrCreate<LevelConfig>(LevelAssetPath);
-            var laser = LoadOrCreate<TowerConfig>(LaserAssetPath);
-            var bit = LoadOrCreate<EnemyConfig>(BitAssetPath);
-            var waves = LoadOrCreate<WaveConfig>(WavesAssetPath);
+            var level = LoadOrCreate(LevelAssetPath, ScriptableObject.CreateInstance<LevelConfig>);
+            var towers = Towers
+                .Select(kind => LoadOrCreate(TowerAssetPrefix + kind + ".asset", () => TowerConfig.CreateDefault(kind)))
+                .ToArray();
+            var bit = LoadOrCreate(EnemyAssetPrefix + "Bit.asset", ScriptableObject.CreateInstance<EnemyConfig>);
+            var waves = LoadOrCreate(WavesAssetPath, ScriptableObject.CreateInstance<WaveConfig>);
 
             CreateCamera(level);
             CreateGlobalLight();
-            CreateSession(level, waves, laser, bit);
+            CreateSession(level, waves, towers, new[] { bit });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -78,7 +86,7 @@ namespace Rii.EditorTools
             light.lightType = Light2D.LightType.Global;
         }
 
-        private static void CreateSession(LevelConfig level, WaveConfig waves, TowerConfig laser, EnemyConfig bit)
+        private static void CreateSession(LevelConfig level, WaveConfig waves, TowerConfig[] towers, EnemyConfig[] enemies)
         {
             var go = new GameObject("GameSession");
             var session = go.AddComponent<GameSession>();
@@ -86,26 +94,36 @@ namespace Rii.EditorTools
             var serialized = new SerializedObject(session);
             Connect(serialized, "level", level);
             Connect(serialized, "waves", waves);
-            Connect(serialized, "laser", laser);
-            Connect(serialized, "bit", bit);
+            ConnectAll(serialized, "towers", towers);
+            ConnectAll(serialized, "enemies", enemies);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void Connect(SerializedObject target, string field, Object asset)
+        private static void Connect(SerializedObject target, string field, Object asset) =>
+            Connect(target.FindProperty(field), asset);
+
+        private static void ConnectAll(SerializedObject target, string field, Object[] assets)
         {
-            var property = target.FindProperty(field);
-            property.objectReferenceValue = asset;
-            if (property.objectReferenceValue == null)
-                Debug.LogError($"Rii: не вдалося під'єднати «{field}» до GameSession.");
+            var array = target.FindProperty(field);
+            array.arraySize = assets.Length;
+            for (var i = 0; i < assets.Length; i++)
+                Connect(array.GetArrayElementAtIndex(i), assets[i]);
         }
 
-        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        private static void Connect(SerializedProperty property, Object asset)
+        {
+            property.objectReferenceValue = asset;
+            if (property.objectReferenceValue == null)
+                Debug.LogError($"Rii: не вдалося під'єднати «{property.propertyPath}» до GameSession.");
+        }
+
+        private static T LoadOrCreate<T>(string path, Func<T> create) where T : ScriptableObject
         {
             var existing = AssetDatabase.LoadAssetAtPath<T>(path);
             if (existing != null)
                 return existing;
 
-            var created = ScriptableObject.CreateInstance<T>();
+            var created = create();
             AssetDatabase.CreateAsset(created, path);
             AssetDatabase.SaveAssets();
             return created;
