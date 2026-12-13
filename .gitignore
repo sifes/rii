@@ -1,0 +1,52 @@
+# Unity-проєкт лежить у Rii/
+
+/Rii/[Ll]ibrary/
+/Rii/[Tt]emp/
+/Rii/[Oo]bj/
+/Rii/[Bb]uild/
+/Rii/[Bb]uilds/
+/Rii/[Ll]ogs/
+/Rii/[Uu]ser[Ss]ettings/
+/Rii/[Mm]emoryCaptures/
+/Rii/[Rr]ecordings/
+
+# Згенеровані IDE-файли
+/Rii/.vs/
+/Rii/.idea/
+/Rii/.vscode/
+/Rii/.consulo/
+/Rii/ExportedObj/
+/Rii/*.csproj
+/Rii/*.unityproj
+/Rii/*.sln
+/Rii/*.slnx
+/Rii/*.suo
+/Rii/*.tmp
+/Rii/*.user
+/Rii/*.userprefs
+/Rii/*.pidb
+/Rii/*.booproj
+/Rii/*.svd
+/Rii/*.pdb
+/Rii/*.mdb
+/Rii/*.opendb
+/Rii/*.VC.db
+
+# Супутні файли налагодження
+/Rii/*.pidb.meta
+/Rii/*.pdb.meta
+/Rii/*.mdb.meta
+
+# Звіти про збої та пакети
+/Rii/sysinfo.txt
+/Rii/crashlytics-build.properties
+/Rii/*.unitypackage
+/Rii/*.apk
+/Rii/*.aab
+/Rii/*.app
+
+# Системні й тимчасові файли
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*
