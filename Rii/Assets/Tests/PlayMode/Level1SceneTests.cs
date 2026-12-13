@@ -38,6 +38,36 @@ namespace Rii.Tests.PlayMode
         }
 
         [Test]
+        public void Route_IsStraightFromEntranceToCore()
+        {
+            var route = _session.Route;
+
+            Assert.That(route, Is.Not.Null);
+            Assert.That(route, Has.Count.EqualTo(16));
+            Assert.That(route[0], Is.EqualTo(_session.Grid.Entrance));
+            Assert.That(route[route.Count - 1], Is.EqualTo(_session.Grid.Core));
+            // Точка в центрі кожної клітинки й посередині між сусідніми.
+            Assert.That(_session.RoutePreview.VisibleDots, Is.EqualTo(16 * 2 - 1));
+        }
+
+        [Test]
+        public void Route_AfterWall_GoesAroundAndHidesWhenClosed()
+        {
+            var grid = _session.Grid;
+            for (var y = 0; y <= 7; y++)
+                grid.SetBlocked(new Vector2Int(7, y), true);
+            _session.RefreshRoute();
+
+            Assert.That(_session.Route, Does.Contain(new Vector2Int(7, 8)));
+
+            grid.SetBlocked(new Vector2Int(7, 8), true);
+            _session.RefreshRoute();
+
+            Assert.That(_session.Route, Is.Null);
+            Assert.That(_session.RoutePreview.VisibleDots, Is.Zero);
+        }
+
+        [Test]
         public void Scene_HasCellHighlighter()
         {
             Assert.That(Object.FindFirstObjectByType<CellHighlighter>(), Is.Not.Null);
@@ -65,6 +95,21 @@ namespace Rii.Tests.PlayMode
         [UnityTest]
         public IEnumerator Snapshot_SavedToLogs()
         {
+            yield return SaveSnapshot("level1.png");
+        }
+
+        [UnityTest]
+        public IEnumerator Snapshot_WithWall_SavedToLogs()
+        {
+            for (var y = 0; y <= 7; y++)
+                _session.Grid.SetBlocked(new Vector2Int(7, y), true);
+            _session.RefreshRoute();
+
+            yield return SaveSnapshot("level1-wall.png");
+        }
+
+        private IEnumerator SaveSnapshot(string fileName)
+        {
             var target = new RenderTexture(SnapshotWidth, SnapshotHeight, 24);
             _camera.targetTexture = target;
             yield return null;
@@ -81,7 +126,7 @@ namespace Rii.Tests.PlayMode
 
             var folder = Path.Combine(Application.dataPath, "..", "Logs", "snapshots");
             Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, "level1.png");
+            var path = Path.Combine(folder, fileName);
             File.WriteAllBytes(path, image.EncodeToPNG());
 
             Object.Destroy(image);

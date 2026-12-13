@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using Rii.Game.Config;
 using Rii.Game.Grid;
+using Rii.Game.Navigation;
 using Rii.Game.Visual;
 using Rii.Grid;
+using Rii.Navigation;
 using UnityEngine;
 
 namespace Rii.Game
@@ -20,6 +23,17 @@ namespace Rii.Game
         public LevelConfig Level => level;
         public GridMap Grid { get; private set; }
         public GridView GridView { get; private set; }
+        public RoutePreview RoutePreview { get; private set; }
+
+        /// <summary>Прогнозований маршрут від входу до Ядра або null, якщо прохід закрито.</summary>
+        public IReadOnlyList<Vector2Int> Route { get; private set; }
+
+        /// <summary>Перераховує маршрут від входу до Ядра й оновлює пунктир.</summary>
+        public void RefreshRoute()
+        {
+            Route = Pathfinder.FindPath(Grid, Grid.Entrance, Grid.Core);
+            RoutePreview.Show(Route);
+        }
 
         private void Awake()
         {
@@ -45,6 +59,10 @@ namespace Rii.Game
             GridView.Build(Grid, _shapes);
 
             CreateChild<CellHighlighter>("CellHighlighter").Init(Grid, camera, _shapes);
+
+            RoutePreview = CreateChild<RoutePreview>("RoutePreview");
+            RoutePreview.Init(_shapes);
+            RefreshRoute();
 
             var fitter = camera.GetComponent<CameraFitter>();
             if (fitter == null)
