@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Rii.Grid;
 using Rii.Navigation;
 using UnityEngine;
 
@@ -32,12 +31,12 @@ namespace Rii.Game.Enemies
             return _cells;
         }
 
-        /// <summary>Дає кожному ворогу новий шлях до Ядра від клітинки, куди він іде.</summary>
-        public void RerouteAll(GridMap grid)
+        /// <summary>Дає кожному ворогу новий шлях до Ядра від клітинки, куди він іде, за його обережністю.</summary>
+        public void RerouteAll(Navigator navigator)
         {
             foreach (var enemy in _alive)
             {
-                var path = Pathfinder.FindPath(grid, enemy.NextCell, grid.Core);
+                var path = navigator.FindPath(enemy.NextCell, enemy.Config.DangerWeight);
                 if (path == null)
                 {
                     // PlacementRules такого не допускає, тож це ознака помилки в коді.
