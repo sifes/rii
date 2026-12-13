@@ -50,6 +50,7 @@ namespace Rii.Game
         public Difficulty Difficulty { get; private set; }
 
         public GridMap Grid { get; private set; }
+        public Navigator Navigator { get; private set; }
         public Wallet Wallet { get; private set; }
         public CoreLives Lives { get; private set; }
         public GameEvents Events { get; private set; }
@@ -70,13 +71,13 @@ namespace Rii.Game
         /// <summary>Інтерфейс рівня; null, якщо теми не задано.</summary>
         public Hud Hud { get; private set; }
 
-        /// <summary>Прогнозований маршрут від входу до Ядра або null, якщо прохід закрито.</summary>
+        /// <summary>Прогнозований маршрут Біта від входу до Ядра або null, якщо прохід закрито.</summary>
         public IReadOnlyList<Vector2Int> Route { get; private set; }
 
-        /// <summary>Перераховує маршрут від входу до Ядра й оновлює пунктир.</summary>
+        /// <summary>Перераховує прогноз маршруту й оновлює пунктир.</summary>
         public void RefreshRoute()
         {
-            Route = Pathfinder.FindPath(Grid, Grid.Entrance, Grid.Core);
+            Route = Navigator.FindPathFromEntrance(EnemyConfigOf(EnemyKind.Bit).DangerWeight);
             RoutePreview.Show(Route);
         }
 
@@ -124,6 +125,7 @@ namespace Rii.Game
             Settings = new GameSettings(new PlayerPrefsStore());
             Difficulty = _configuredDifficulty ?? Settings.Difficulty;
             Grid = new GridMap(level.Width, level.Height, level.Entrance, level.Core);
+            Navigator = new Navigator(Grid);
             Wallet = new Wallet(level.StartGold);
             Lives = new CoreLives(level.CoreLives);
             Events = new GameEvents();
@@ -147,13 +149,14 @@ namespace Rii.Game
             RangeIndicator.Init(Highlighter, TowerBuilder, _shapes);
 
             Spawner = CreateChild<EnemySpawner>("Enemies");
-            Spawner.Init(Grid, Wallet, Lives, Events, Enemies, _shapes);
+            Spawner.Init(Navigator, Wallet, Lives, Events, Enemies, _shapes);
 
             var rules = waves.ToRules();
             var planner = new MixPlanner(rules, DifficultyRules.StartFactor(Difficulty),
                 enemies.ToDictionary(config => config.Kind, config => config.Price), waves.Mix, waves.BossWave);
             Waves = new WaveCycle(rules, planner, Wallet, Lives);
             Waves.PhaseChanged += OnPhaseChanged;
+            Waves.WaveEnded += OnWaveEnded;
             WaveRunner = CreateChild<WaveRunner>("Waves");
             WaveRunner.Init(Waves, Spawner, enemies);
 
@@ -173,6 +176,7 @@ namespace Rii.Game
             }
 
             Events.TowerPlaced += OnTowerPlaced;
+            Events.EnemyDamaged += OnEnemyDamaged;
             RefreshRoute();
 
             var fitter = camera.GetComponent<CameraFitter>();
@@ -184,7 +188,10 @@ namespace Rii.Game
         private void OnDestroy()
         {
             if (Events != null)
+            {
                 Events.TowerPlaced -= OnTowerPlaced;
+                Events.EnemyDamaged -= OnEnemyDamaged;
+            }
             // Наступна сцена має початися зі звичайною швидкістю.
             if (Speed != null)
             {
@@ -219,7 +226,16 @@ namespace Rii.Game
         private void OnTowerPlaced(Vector2Int cell, TowerKind kind)
         {
             RefreshRoute();
-            Enemies.RerouteAll(Grid);
+            Enemies.RerouteAll(Navigator);
+        }
+
+        private void OnEnemyDamaged(EnemyDamage damage) => Navigator.Danger.Record(damage.Cell, damage.Amount);
+
+        // Хід Рою: план наступної хвилі ще не складено.
+        private void OnWaveEnded(int wave)
+        {
+            Navigator.Danger.EndWave();
+            RefreshRoute();
         }
 
         private void OnPhaseChanged(WavePhase phase)

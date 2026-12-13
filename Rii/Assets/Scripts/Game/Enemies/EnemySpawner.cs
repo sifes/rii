@@ -14,7 +14,7 @@ namespace Rii.Game.Enemies
     /// </summary>
     public sealed class EnemySpawner : MonoBehaviour
     {
-        private GridMap _grid;
+        private Navigator _navigator;
         private Wallet _wallet;
         private CoreLives _lives;
         private GameEvents _events;
@@ -27,10 +27,10 @@ namespace Rii.Game.Enemies
         /// </summary>
         public event Action<Enemy> Resolved;
 
-        public void Init(GridMap grid, Wallet wallet, CoreLives lives, GameEvents events,
+        public void Init(Navigator navigator, Wallet wallet, CoreLives lives, GameEvents events,
             EnemyRegistry registry, ShapeFactory shapes)
         {
-            _grid = grid;
+            _navigator = navigator;
             _wallet = wallet;
             _lives = lives;
             _events = events;
@@ -44,7 +44,7 @@ namespace Rii.Game.Enemies
             go.transform.SetParent(transform, false);
 
             var enemy = go.AddComponent<Enemy>();
-            enemy.Init(config, Pathfinder.FindPath(_grid, _grid.Entrance, _grid.Core), _shapes);
+            enemy.Init(config, _navigator.FindPathFromEntrance(config.DangerWeight), _shapes);
             enemy.Damaged += _events.RaiseEnemyDamaged;
             enemy.Died += OnDied;
             enemy.ReachedCore += OnReachedCore;

@@ -69,6 +69,7 @@
 ```
 Scripts/Logic/
   Navigation/DangerMap.cs         накопичення шкоди, нормування, вартість кроку
+  Navigation/Navigator.cs         маршрут до Ядра з обережністю ворога
   Navigation/RouteTrend.cs        найкоротший шлях / північ / південь
   Adaptation/DirectorRules.cs     числа Директора, межі k за складністю
   Adaptation/WaveReport.cs        підсумок хвилі: M, L, шкода за типом вежі
@@ -94,10 +95,11 @@ Data/Director.asset
 Гілка `feature/danger-map`.
 
 **Інтерфейси**
-- `DangerMap(GridMap)`: `void Record(Vector2Int cell, float damage)`, `void EndWave()`, `float DangerAt(Vector2Int)` у межах 0–100, `Func<Vector2Int, float> CostFor(float alpha)`.
+- `DangerMap(GridMap)`: `void Record(Vector2Int cell, float damage)`, `void EndWave()`, `float DangerAt(Vector2Int)` у межах 0–100, `float StepCost(Vector2Int, float caution)`.
+- `Navigator(GridMap)`: `DangerMap Danger`, `FindPath(Vector2Int from, float caution)`, `FindPathFromEntrance(float caution)`; `caution` — це α.
 - `Record` не змінює `DangerAt` до виклику `EndWave`.
-- `RouteTrend.Describe(route, shortest)` → `Shortest | North | South | Detour`. `Detour` — маршрути різні, а середній рядок однаковий.
-- `EnemySpawner` і `EnemyRegistry.RerouteAll` шукають шлях з α ворога. `GameSession.Route` — прогноз для Біта.
+- `RouteTrends.Describe(route, shortest)` → `Shortest | North | South | Detour`. `Detour` — маршрути різні, а середній рядок однаковий.
+- `EnemySpawner` і `EnemyRegistry.RerouteAll` шукають шлях через `Navigator` з α ворога. `GameSession.Route` — прогноз для Біта.
 
 **Тести EditMode**
 - `DangerMapTests`: `WorstCell_Is100`, `OthersProportional`, `OldWave_WeighsHalf` (клітинки з однаковою шкодою у хвилях 1 і 2 мають 50 і 100), `DuringWave_Unchanged`, `NoDamage_AllZero`, `Cost_UsesAlpha` (небезпека 100: α 1 → 110, α 0,3 → 40, α 0 → 10).
