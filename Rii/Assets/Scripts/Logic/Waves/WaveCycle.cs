@@ -66,6 +66,9 @@ namespace Rii.Waves
         /// <summary>Скільки секунд лишилося будувати; поза фазою будівництва — 0.</summary>
         public float BuildTimeLeft { get; private set; }
 
+        /// <summary>Скільки секунд триває або тривала атака цієї хвилі.</summary>
+        public float AttackTime { get; private set; }
+
         /// <summary>Скільки ворогів хвилі ще не вибуло, разом із тими, що не вийшли на поле.</summary>
         public int EnemiesLeft => _plan.Count - _resolved;
 
@@ -78,6 +81,7 @@ namespace Rii.Waves
 
             if (Phase == WavePhase.Attack)
             {
+                AttackTime += deltaTime;
                 SpawnDue(deltaTime);
             }
             else if (Phase == WavePhase.Build)
@@ -115,6 +119,7 @@ namespace Rii.Waves
         private void StartAttack(float overtime)
         {
             BuildTimeLeft = 0f;
+            AttackTime = overtime;
             SetPhase(WavePhase.Attack);
             WaveStarted?.Invoke(Wave);
             SpawnDue(overtime);
@@ -154,6 +159,7 @@ namespace Rii.Waves
         {
             Wave = wave;
             BuildTimeLeft = _rules.BuildTime;
+            AttackTime = 0f;
             _plan = _planner.Plan(wave);
             _spawned = 0;
             _resolved = 0;

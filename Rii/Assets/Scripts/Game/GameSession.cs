@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Rii.Adaptation;
 using Rii.Economy;
 using Rii.Game.Config;
 #if UNITY_EDITOR
@@ -40,6 +41,7 @@ namespace Rii.Game
 
         private ShapeFactory _shapes;
         private Difficulty? _configuredDifficulty;
+        private WaveObserver _observer;
 
         public LevelConfig Level => level;
         /// <summary>Вежі в порядку магазину й клавіш 1–4.</summary>
@@ -66,6 +68,7 @@ namespace Rii.Game
         public EnemySpawner Spawner { get; private set; }
         public WaveCycle Waves { get; private set; }
         public WaveRunner WaveRunner { get; private set; }
+        public Director Director { get; private set; }
         public GameSpeed Speed { get; private set; }
 
         /// <summary>Інтерфейс рівня; null, якщо теми не задано.</summary>
@@ -152,9 +155,12 @@ namespace Rii.Game
             Spawner.Init(Navigator, Wallet, Lives, Events, Enemies, _shapes);
 
             var rules = waves.ToRules();
-            var planner = new MixPlanner(rules, DifficultyRules.StartFactor(Difficulty),
+            Director = new Director(new DirectorRules(), Difficulty);
+            var planner = new MixPlanner(rules, Director.Factor,
                 enemies.ToDictionary(config => config.Kind, config => config.Price), waves.Mix, waves.BossWave);
             Waves = new WaveCycle(rules, planner, Wallet, Lives);
+            _observer = new WaveObserver(Events, Lives, Waves, kind => EnemyConfigOf(kind).Health,
+                () => TowerBuilder.Towers.Sum(tower => tower.Config.DamagePerSecond));
             Waves.PhaseChanged += OnPhaseChanged;
             Waves.WaveEnded += OnWaveEnded;
             WaveRunner = CreateChild<WaveRunner>("Waves");
@@ -236,6 +242,16 @@ namespace Rii.Game
         {
             Navigator.Danger.EndWave();
             RefreshRoute();
+
+            // Після останньої хвилі готувати вже нічого.
+            if (wave == Waves.TotalWaves)
+                return;
+
+            var report = _observer.Report();
+            Director.Consider(report);
+#if UNITY_EDITOR
+            DirectorLog.Write(report, Director);
+#endif
         }
 
         private void OnPhaseChanged(WavePhase phase)

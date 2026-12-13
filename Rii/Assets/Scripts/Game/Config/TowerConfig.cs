@@ -46,6 +46,9 @@ namespace Rii.Game.Config
         public float Damage => damage;
         public float ShotsPerSecond => shotsPerSecond;
 
+        /// <summary>Шкода за секунду по одній цілі.</summary>
+        public float DamagePerSecond => damage * shotsPerSecond;
+
         /// <summary>Дальність у клітинках від центру вежі.</summary>
         public float Range => range;
 
