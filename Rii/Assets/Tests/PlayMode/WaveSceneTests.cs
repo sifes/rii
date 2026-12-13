@@ -58,6 +58,8 @@ namespace Rii.Tests.PlayMode
         {
             var killed = 0;
             _session.Events.EnemyKilled += _ => killed++;
+            var bosses = 0;
+            _session.Waves.SpawnRequested += kind => bosses += kind == EnemyKind.Boss ? 1 : 0;
 
             while (!_session.Waves.IsFinished)
             {
@@ -65,10 +67,11 @@ namespace Rii.Tests.PlayMode
                 RunWhile(WavePhase.Attack, killAtOnce: true);
             }
 
-            // Сума бюджетів 15 хвиль — 5700, Біт коштує 10.
-            Assert.That(killed, Is.EqualTo(570));
+            // Склад усіх 15 хвиль за частками: 603 вороги, нагород на 2724 золота.
+            Assert.That(killed, Is.EqualTo(603));
+            Assert.That(bosses, Is.EqualTo(1));
             Assert.That(_session.Waves.Phase, Is.EqualTo(WavePhase.Victory));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 + 570 * 5 + 15 * 25));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 + 2724 + 15 * 25));
             Assert.That(_session.Lives.Current, Is.EqualTo(20));
         }
 
@@ -154,7 +157,7 @@ namespace Rii.Tests.PlayMode
                 if (!enemy.enabled)
                     continue;
                 if (killAtOnce)
-                    enemy.TakeDamage(1000f, TowerKind.Laser);
+                    enemy.TakeDamage(10000f, TowerKind.Laser);
                 else
                     enemy.Tick(Step);
             }

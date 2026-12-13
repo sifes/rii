@@ -11,6 +11,10 @@ namespace Rii.Tests
     {
         private const int StartGold = 300;
 
+        // Хвилі з самих Бітів: цикл не залежить від складу.
+        private static readonly Dictionary<EnemyKind, EnemyPrice> BitPrice =
+            new Dictionary<EnemyKind, EnemyPrice> { [EnemyKind.Bit] = new EnemyPrice(10) };
+
         private Wallet _wallet;
         private CoreLives _lives;
         private WaveCycle _cycle;
@@ -21,11 +25,15 @@ namespace Rii.Tests
         [SetUp]
         public void SetUp() => Create(new WaveRules());
 
-        private void Create(WaveRules rules)
+        // Одна покупка — група з трьох із паузою 0,15 с.
+        private void CreateWithGroups() => Create(new WaveRules(),
+            new Dictionary<EnemyKind, EnemyPrice> { [EnemyKind.Bit] = new EnemyPrice(10, 3, 0.15f) });
+
+        private void Create(WaveRules rules, Dictionary<EnemyKind, EnemyPrice> prices = null)
         {
             _wallet = new Wallet(StartGold);
             _lives = new CoreLives(20);
-            _cycle = new WaveCycle(rules, new BitsOnlyPlanner(rules, 10), _wallet, _lives);
+            _cycle = new WaveCycle(rules, new MixPlanner(rules, 1f, prices ?? BitPrice, new MixShare[0], bossWave: 0), _wallet, _lives);
             _spawned = 0;
             _ended = new List<int>();
             _phases = new List<WavePhase>();
@@ -211,6 +219,36 @@ namespace Rii.Tests
 
             _lives.Lose(20);
             Assert.That(_cycle.Phase, Is.EqualTo(WavePhase.Victory), "Після перемоги поразки бути не може");
+        }
+
+        [Test]
+        public void Group_ComesOutTightly_ThenUsualPause()
+        {
+            CreateWithGroups();
+            _cycle.StartWaveNow();
+            _cycle.Tick(0.3f);
+            Assert.That(_spawned, Is.EqualTo(3));
+
+            _cycle.Tick(0.1f);
+            Assert.That(_spawned, Is.EqualTo(3), "Між групами звичайна пауза");
+            _cycle.Tick(0.7f);
+            Assert.That(_spawned, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void LivesDepletedMidGroup_NoMoreSpawns_OneDefeat()
+        {
+            CreateWithGroups();
+            _cycle.StartWaveNow();
+            _cycle.Tick(0.15f);
+            Assert.That(_spawned, Is.EqualTo(2));
+
+            _lives.Lose(20);
+            _cycle.Tick(100f);
+
+            Assert.That(_spawned, Is.EqualTo(2));
+            Assert.That(_phases, Is.EqualTo(new[] { WavePhase.Attack, WavePhase.Defeat }));
+            Assert.That(_wallet.Gold, Is.EqualTo(StartGold));
         }
 
         [Test]

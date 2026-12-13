@@ -11,8 +11,6 @@ namespace Rii.Game.Enemies
     /// <summary>Ворог на полі: іде маршрутом, отримує шкоду, гине або доходить до Ядра.</summary>
     public sealed class Enemy : MonoBehaviour, ITargetable
     {
-        private const float BodyScale = 0.45f;
-
         private readonly SlowEffect _slow = new SlowEffect();
 
         private RouteFollower _follower;
@@ -48,13 +46,13 @@ namespace Rii.Game.Enemies
             _health = new Health(config.Health);
             transform.localPosition = _follower.Position;
 
-            var sprite = config.Sprite != null ? config.Sprite : shapes.Circle;
-            _body = SpriteObjects.Create(transform, "Body", sprite, Palette.Swarm, SortingOrders.Enemies, Vector2.zero, BodyScale);
+            var sprite = config.Sprite != null ? config.Sprite : shapes.ForEnemy(config.Kind);
+            _body = SpriteObjects.Create(transform, "Body", sprite, Palette.Swarm, SortingOrders.Enemies, Vector2.zero, config.VisualSize);
 
             var bar = new GameObject("HpBar");
             bar.transform.SetParent(transform, false);
             HpBar = bar.AddComponent<HpBar>();
-            HpBar.Init(shapes);
+            HpBar.Init(shapes, config.VisualSize);
         }
 
         /// <param name="pathFromNextCell">Новий шлях, що починається з <see cref="NextCell"/>.</param>
@@ -65,7 +63,7 @@ namespace Rii.Game.Enemies
             if (!IsAlive)
                 return;
 
-            var applied = _health.TakeDamage(amount);
+            var applied = _health.TakeDamage(amount * Config.DamageTaken(source));
             if (applied <= 0f)
                 return;
 
@@ -75,11 +73,11 @@ namespace Rii.Game.Enemies
                 Died?.Invoke(this);
         }
 
-        /// <summary>Сповільнює на час; повторне сповільнення лише поновлює таймер.</summary>
+        /// <summary>Сповільнює на час з урахуванням стійкості; повторне сповільнення лише поновлює таймер.</summary>
         /// <param name="slow">Частка швидкості, яку ворог втрачає.</param>
         public void ApplySlow(float slow, float seconds)
         {
-            _slow.Apply(slow, seconds);
+            _slow.Apply(slow * (1f - Config.LagResistance), seconds);
             UpdateColor();
         }
 

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using NUnit.Framework;
 using Rii.Game.Config;
 using Rii.Waves;
@@ -33,20 +32,6 @@ namespace Rii.Tests
             Assert.That(rules.WaveClearBonus, Is.EqualTo(25));
             Assert.That(rules.BaseBudget, Is.EqualTo(100));
             Assert.That(rules.BudgetPerWave, Is.EqualTo(40));
-        }
-    }
-
-    public sealed class BitsOnlyPlannerTests
-    {
-        [TestCase(1, 10)]
-        [TestCase(2, 14)]
-        [TestCase(15, 66)]
-        public void Plan_SpendsWholeBudgetOnBits(int wave, int count)
-        {
-            var plan = new BitsOnlyPlanner(new WaveRules(), 10).Plan(wave);
-
-            Assert.That(plan.Count, Is.EqualTo(count));
-            Assert.That(plan.All(kind => kind == EnemyKind.Bit), Is.True);
         }
     }
 }

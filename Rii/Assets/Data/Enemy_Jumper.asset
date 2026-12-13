@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74cdb43e3236eb0429768de2763805bc, type: 3}
+  m_Name: Enemy_Jumper
+  m_EditorClassIdentifier: Rii.Game::Rii.Game.Config.EnemyConfig
+  kind: 1
+  displayName: "\u0421\u0442\u0440\u0438\u0431\u0443\u043D"
+  health: 20
+  speed: 3.5
+  coreDamage: 1
+  resistTo: 0
+  resistance: 0
+  lagResistance: 0
+  reward: 6
+  budgetCost: 12
+  groupSize: 1
+  groupInterval: 0
+  dangerWeight: 0
+  visualSize: 0.5
+  sprite: {fileID: 0}

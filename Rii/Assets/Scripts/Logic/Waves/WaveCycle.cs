@@ -25,7 +25,7 @@ namespace Rii.Waves
         private readonly IWavePlanner _planner;
         private readonly Wallet _wallet;
 
-        private IReadOnlyList<EnemyKind> _plan;
+        private IReadOnlyList<SpawnOrder> _plan;
         private int _spawned;
         private int _resolved;
         private float _untilNextSpawn;
@@ -122,8 +122,9 @@ namespace Rii.Waves
             _untilNextSpawn -= deltaTime;
             while (Phase == WavePhase.Attack && _spawned < _plan.Count && _untilNextSpawn <= Epsilon)
             {
-                _untilNextSpawn += _rules.SpawnInterval;
-                SpawnRequested?.Invoke(_plan[_spawned++]);
+                var order = _plan[_spawned++];
+                _untilNextSpawn += order.DelayAfter;
+                SpawnRequested?.Invoke(order.Kind);
             }
             EndWaveIfCleared();
         }

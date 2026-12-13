@@ -3,6 +3,7 @@ using System.Linq;
 using Rii.Game;
 using Rii.Game.Config;
 using Rii.Game.Visual;
+using Rii.Waves;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -31,6 +32,9 @@ namespace Rii.EditorTools
         // Порядок магазину й клавіш 1–4.
         private static readonly TowerKind[] Towers = { TowerKind.Laser, TowerKind.Impulse, TowerKind.Lag, TowerKind.Miner };
 
+        private static readonly EnemyKind[] Enemies =
+            { EnemyKind.Bit, EnemyKind.Jumper, EnemyKind.Shield, EnemyKind.Swarm, EnemyKind.Boss };
+
         // Запас навколо поля, щоб його було видно в редакторі; у грі кадр припасовує CameraFitter.
         private const float CameraMargin = 1.5f;
 
@@ -50,12 +54,14 @@ namespace Rii.EditorTools
             var towers = Towers
                 .Select(kind => LoadOrCreate(TowerAssetPrefix + kind + ".asset", () => TowerConfig.CreateDefault(kind)))
                 .ToArray();
-            var bit = LoadOrCreate(EnemyAssetPrefix + "Bit.asset", ScriptableObject.CreateInstance<EnemyConfig>);
+            var enemies = Enemies
+                .Select(kind => LoadOrCreate(EnemyAssetPrefix + kind + ".asset", () => EnemyConfig.CreateDefault(kind)))
+                .ToArray();
             var waves = LoadOrCreate(WavesAssetPath, ScriptableObject.CreateInstance<WaveConfig>);
 
             CreateCamera(level);
             CreateGlobalLight();
-            CreateSession(level, waves, towers, new[] { bit });
+            CreateSession(level, waves, towers, enemies);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
