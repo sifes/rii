@@ -14,12 +14,14 @@ namespace Rii.Game.Visual
         public static readonly Color Swarm = new Color32(0xE2, 0x33, 0x6B, 0xFF);
         public static readonly Color Gold = new Color32(0xFF, 0xD2, 0x3F, 0xFF);
         public static readonly Color Hover = new Color(1f, 1f, 1f, 0.55f);
+        public static readonly Color Route = new Color(Swarm.r, Swarm.g, Swarm.b, 0.75f);
     }
 
     /// <summary>Порядок малювання спрайтів: що лежить вище, те видно поверх.</summary>
     public static class SortingOrders
     {
         public const int Cells = 0;
+        public const int Route = 5;
         public const int Markers = 10;
         public const int Hover = 20;
     }
