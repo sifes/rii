@@ -49,6 +49,7 @@ namespace Rii.Game.UI
         {
             Style = style;
             _button.interactable = style != ButtonStyle.Disabled;
+            _button.colors = UiFactory.LightOn(isBright: style == ButtonStyle.Primary);
 
             var isActive = style == ButtonStyle.Active;
             _fill.color = style == ButtonStyle.Primary ? Palette.Player : isActive ? Palette.ActiveFill : Palette.Cell;
