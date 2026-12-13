@@ -107,7 +107,7 @@ namespace Rii.Tests.PlayMode
             _camera.transform.position += Vector3.up * 4f;
             yield return null;
             var card = Hud.Shop.Cards[1];
-            var underCard = Rii.Grid.CellMath.CellAt(_camera.ScreenToWorldPoint(ScreenCenterOf(card)));
+            var underCard = Rii.Grid.CellMath.CellAt(_camera.ScreenToWorldPoint(TestInput.ScreenPointOf(card)));
             Assert.That(_session.Grid.IsInside(underCard), Is.True, "Тест нічого не перевіряє: під карткою немає поля");
 
             yield return Click(card);

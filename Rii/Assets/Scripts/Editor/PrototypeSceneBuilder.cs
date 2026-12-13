@@ -1,29 +1,27 @@
-using System;
+using System.IO;
 using System.Linq;
 using Rii.Game;
 using Rii.Game.Config;
 using Rii.Game.UI;
-using Rii.Game.Visual;
 using Rii.Waves;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
-using Object = UnityEngine.Object;
 
 namespace Rii.EditorTools
 {
     /// <summary>
-    /// Меню «Rii → Зібрати сцену прототипу». Створює відсутні ассети даних з числами GDD
+    /// Меню «Rii → Зібрати сцени». Створює відсутні ассети даних з числами GDD
     /// (наявні не чіпає, щоб не втратити підкручений баланс) і щоразу заново збирає
-    /// сцену Level1_Gateway. Сцену руками не редагуємо.
+    /// сцени MainMenu і Level1_Gateway. Сцени руками не редагуємо.
     /// </summary>
     public static class PrototypeSceneBuilder
     {
         private const string DataFolder = "Assets/Data";
         private const string ScenesFolder = "Assets/Scenes";
-        private const string ScenePath = ScenesFolder + "/Level1_Gateway.unity";
+        private const string MenuScenePath = ScenesFolder + "/MainMenu.unity";
+        private const string LevelScenePath = ScenesFolder + "/Level1_Gateway.unity";
         private const string LevelAssetPath = DataFolder + "/Level1_Gateway.asset";
         private const string TowerAssetPrefix = DataFolder + "/Tower_";
         private const string EnemyAssetPrefix = DataFolder + "/Enemy_";
@@ -39,53 +37,75 @@ namespace Rii.EditorTools
         // Запас навколо поля, щоб його було видно в редакторі; у грі кадр припасовує CameraFitter.
         private const float CameraMargin = 1.5f;
 
-        [MenuItem("Rii/Зібрати сцену прототипу")]
+        // Рівні з GDD. Сцену має лише перший, решта в меню стоїть із написом «Скоро».
+        private static readonly string[] LevelTitles = { "Шлюз", "Розвилка", "Серце мережі" };
+
+        [MenuItem("Rii/Зібрати сцени")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            EnsureFolder(DataFolder);
-            EnsureFolder(ScenesFolder);
+            SceneParts.EnsureFolder(DataFolder);
+            SceneParts.EnsureFolder(ScenesFolder);
 
-            // Спершу нова сцена, потім ассет: NewScene вивантажує вже завантажені ассети,
-            // і посилання на них збереглося б у сцені порожнім.
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var level = LoadOrCreate(LevelAssetPath, ScriptableObject.CreateInstance<LevelConfig>);
-            var towers = Towers
-                .Select(kind => LoadOrCreate(TowerAssetPrefix + kind + ".asset", () => TowerConfig.CreateDefault(kind)))
-                .ToArray();
-            var enemies = Enemies
-                .Select(kind => LoadOrCreate(EnemyAssetPrefix + kind + ".asset", () => EnemyConfig.CreateDefault(kind)))
-                .ToArray();
-            var waves = LoadOrCreate(WavesAssetPath, ScriptableObject.CreateInstance<WaveConfig>);
-            var theme = UiAssetsBuilder.LoadOrBuild();
-
-            CreateCamera(level);
-            CreateGlobalLight();
-            CreateSession(level, waves, towers, enemies, theme);
-
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            BuildLevel();
+            BuildMenu();
+            // Перша сцена списку відкривається на старті гри.
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(MenuScenePath, true),
+                new EditorBuildSettingsScene(LevelScenePath, true),
+            };
             DeleteTemplateScene();
 
-            Debug.Log($"Rii: сцену прототипу зібрано — {ScenePath}");
+            Debug.Log($"Rii: сцени зібрано — {MenuScenePath}, {LevelScenePath}");
         }
 
-        private static void CreateCamera(LevelConfig level)
+        private static void BuildLevel()
         {
-            var go = new GameObject("Main Camera") { tag = "MainCamera" };
-            go.transform.position = new Vector3((level.Width - 1) * 0.5f, (level.Height - 1) * 0.5f, -10f);
+            // Спершу нова сцена, потім ассети: NewScene вивантажує вже завантажені,
+            // і посилання на них збереглося б у сцені порожнім.
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var level = LoadLevel();
+            var towers = Towers
+                .Select(kind => SceneParts.LoadOrCreate(TowerAssetPrefix + kind + ".asset", () => TowerConfig.CreateDefault(kind)))
+                .ToArray();
+            var enemies = Enemies
+                .Select(kind => SceneParts.LoadOrCreate(EnemyAssetPrefix + kind + ".asset", () => EnemyConfig.CreateDefault(kind)))
+                .ToArray();
 
-            var camera = go.AddComponent<Camera>();
-            camera.orthographic = true;
-            camera.orthographicSize = level.Height * 0.5f + CameraMargin;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Palette.Background;
-
-            go.AddComponent<UniversalAdditionalCameraData>();
-            go.AddComponent<AudioListener>();
+            SceneParts.CreateCamera(new Vector2(level.Width - 1, level.Height - 1) * 0.5f, level.Height * 0.5f + CameraMargin);
+            CreateGlobalLight();
+            CreateSession(level, LoadWaves(), towers, enemies, UiAssetsBuilder.LoadOrBuild());
+            EditorSceneManager.SaveScene(scene, LevelScenePath);
         }
+
+        private static void BuildMenu()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SceneParts.CreateCamera(Vector2.zero, 5f);
+
+            var menu = new SerializedObject(new GameObject("MainMenu").AddComponent<MainMenu>());
+            SceneParts.Connect(menu.FindProperty("theme"), UiAssetsBuilder.LoadOrBuild());
+            var levels = menu.FindProperty("levels");
+            levels.arraySize = LevelTitles.Length;
+            for (var i = 0; i < LevelTitles.Length; i++)
+                levels.GetArrayElementAtIndex(i).FindPropertyRelative("title").stringValue = LevelTitles[i];
+
+            var gateway = levels.GetArrayElementAtIndex(0);
+            gateway.FindPropertyRelative("scene").stringValue = Path.GetFileNameWithoutExtension(LevelScenePath);
+            SceneParts.Connect(gateway.FindPropertyRelative("level"), LoadLevel());
+            SceneParts.Connect(gateway.FindPropertyRelative("waves"), LoadWaves());
+            menu.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveScene(scene, MenuScenePath);
+        }
+
+        private static LevelConfig LoadLevel() =>
+            SceneParts.LoadOrCreate(LevelAssetPath, ScriptableObject.CreateInstance<LevelConfig>);
+
+        private static WaveConfig LoadWaves() =>
+            SceneParts.LoadOrCreate(WavesAssetPath, ScriptableObject.CreateInstance<WaveConfig>);
 
         private static void CreateGlobalLight()
         {
@@ -101,51 +121,12 @@ namespace Rii.EditorTools
             var session = go.AddComponent<GameSession>();
 
             var serialized = new SerializedObject(session);
-            Connect(serialized, "level", level);
-            Connect(serialized, "waves", waves);
-            ConnectAll(serialized, "towers", towers);
-            ConnectAll(serialized, "enemies", enemies);
-            Connect(serialized, "theme", theme);
+            SceneParts.Connect(serialized.FindProperty("level"), level);
+            SceneParts.Connect(serialized.FindProperty("waves"), waves);
+            SceneParts.ConnectAll(serialized.FindProperty("towers"), towers);
+            SceneParts.ConnectAll(serialized.FindProperty("enemies"), enemies);
+            SceneParts.Connect(serialized.FindProperty("theme"), theme);
             serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void Connect(SerializedObject target, string field, Object asset) =>
-            Connect(target.FindProperty(field), asset);
-
-        private static void ConnectAll(SerializedObject target, string field, Object[] assets)
-        {
-            var array = target.FindProperty(field);
-            array.arraySize = assets.Length;
-            for (var i = 0; i < assets.Length; i++)
-                Connect(array.GetArrayElementAtIndex(i), assets[i]);
-        }
-
-        private static void Connect(SerializedProperty property, Object asset)
-        {
-            property.objectReferenceValue = asset;
-            if (property.objectReferenceValue == null)
-                Debug.LogError($"Rii: не вдалося під'єднати «{property.propertyPath}» до GameSession.");
-        }
-
-        private static T LoadOrCreate<T>(string path, Func<T> create) where T : ScriptableObject
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (existing != null)
-                return existing;
-
-            var created = create();
-            AssetDatabase.CreateAsset(created, path);
-            AssetDatabase.SaveAssets();
-            return created;
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path))
-                return;
-
-            var slash = path.LastIndexOf('/');
-            AssetDatabase.CreateFolder(path.Substring(0, slash), path.Substring(slash + 1));
         }
 
         private static void DeleteTemplateScene()

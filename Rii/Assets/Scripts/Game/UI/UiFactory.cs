@@ -9,6 +9,10 @@ namespace Rii.Game.UI
     /// <summary>Збирає елементи інтерфейсу в одному стилі: панелі, написи, кнопки.</summary>
     public sealed class UiFactory : IDisposable
     {
+        private const float HeaderHeight = 44f;
+
+        private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
+
         private readonly UiTheme _theme;
 
         public UiFactory(UiTheme theme)
@@ -43,6 +47,33 @@ namespace Rii.Game.UI
                 image.preserveAspect = sprite != null;
             return image;
         }
+
+        /// <summary>Заокруглена панель із тонкою рамкою.</summary>
+        public Image FramedPanel(Transform parent, string name, Color color, bool blocksClicks = false)
+        {
+            var panel = Panel(parent, name, color, Shapes.Panel, blocksClicks);
+            Panel(panel.transform, "Frame", Palette.Line, Shapes.Frame).Stretch();
+            return panel;
+        }
+
+        /// <summary>Смужка заввишки height із круглими кінцями; за ширини height — круг.</summary>
+        public Image Pill(Transform parent, string name, Color color, float height, bool blocksClicks = false)
+        {
+            var pill = Panel(parent, name, color, Shapes.Disc, blocksClicks);
+            pill.pixelsPerUnitMultiplier = UiShapes.DiscSize / height;
+            return pill;
+        }
+
+        /// <summary>Верх екрана меню: кнопка «Назад» і заголовок.</summary>
+        public UiButton Header(Transform parent, string title, Action onBack)
+        {
+            var back = Button(parent, "Back", string.Empty, 18f, onBack).Place(TopLeft, 0f, 0f, HeaderHeight, HeaderHeight);
+            Panel(back.transform, "Arrow", Palette.Text, Shapes.Arrow).Place(Vector2.one * 0.5f, 0f, 0f, 22f, 22f);
+            Label(parent, "Title", title, 36f, Palette.Text, true).PlaceRow(0f, HeaderHeight, HeaderHeight + 20f);
+            return back;
+        }
+
+        public void SetBold(TMP_Text label, bool bold) => label.font = bold ? _theme.Bold : _theme.Regular;
 
         public TMP_Text Label(Transform parent, string name, string text, float size, Color color,
             bool bold = false, TextAlignmentOptions align = TextAlignmentOptions.Left)
