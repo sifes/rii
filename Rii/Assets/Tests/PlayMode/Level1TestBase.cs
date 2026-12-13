@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using Rii.Game;
+using Rii.Game.Enemies;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -27,6 +28,9 @@ namespace Rii.Tests.PlayMode
             _session = Object.FindFirstObjectByType<GameSession>();
             _camera = Camera.main;
         }
+
+        /// <summary>Випускає Біта поза хвилею.</summary>
+        protected Enemy SpawnBit() => _session.Spawner.Spawn(_session.Bit);
 
         /// <summary>Зберігає кадр камери в Logs/snapshots для перегляду очима.</summary>
         protected IEnumerator SaveSnapshot(string fileName)

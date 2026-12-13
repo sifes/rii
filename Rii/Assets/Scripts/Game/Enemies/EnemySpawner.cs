@@ -1,3 +1,4 @@
+using System;
 using Rii.Economy;
 using Rii.Game.Config;
 using Rii.Game.Visual;
@@ -19,6 +20,12 @@ namespace Rii.Game.Enemies
         private GameEvents _events;
         private EnemyRegistry _registry;
         private ShapeFactory _shapes;
+
+        /// <summary>
+        /// Ворог вибув: його вбито або він дійшов до Ядра. Настає останнім,
+        /// коли нагороду вже нараховано, а життя вже знято.
+        /// </summary>
+        public event Action<Enemy> Resolved;
 
         public void Init(GridMap grid, Wallet wallet, CoreLives lives, GameEvents events,
             EnemyRegistry registry, ShapeFactory shapes)
@@ -50,12 +57,14 @@ namespace Rii.Game.Enemies
             Despawn(enemy);
             _wallet.Add(enemy.Config.Reward);
             _events.RaiseEnemyKilled(CellMath.CellAt(enemy.Position));
+            Resolved?.Invoke(enemy);
         }
 
         private void OnReachedCore(Enemy enemy)
         {
             Despawn(enemy);
             _lives.Lose(enemy.Config.CoreDamage);
+            Resolved?.Invoke(enemy);
         }
 
         private void Despawn(Enemy enemy)

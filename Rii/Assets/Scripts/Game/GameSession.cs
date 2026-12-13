@@ -7,9 +7,12 @@ using Rii.Game.Grid;
 using Rii.Game.Navigation;
 using Rii.Game.Towers;
 using Rii.Game.Visual;
+using Rii.Game.Waves;
 using Rii.Grid;
 using Rii.Navigation;
+using Rii.Waves;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Rii.Game
 {
@@ -21,12 +24,14 @@ namespace Rii.Game
     public sealed class GameSession : MonoBehaviour
     {
         [SerializeField] private LevelConfig level;
+        [SerializeField] private WaveConfig waves;
         [SerializeField] private TowerConfig laser;
         [SerializeField] private EnemyConfig bit;
 
         private ShapeFactory _shapes;
 
         public LevelConfig Level => level;
+        public EnemyConfig Bit => bit;
         public GridMap Grid { get; private set; }
         public Wallet Wallet { get; private set; }
         public CoreLives Lives { get; private set; }
@@ -39,6 +44,8 @@ namespace Rii.Game
         public RangeIndicator RangeIndicator { get; private set; }
         public EnemyRegistry Enemies { get; private set; }
         public EnemySpawner Spawner { get; private set; }
+        public WaveCycle Waves { get; private set; }
+        public WaveRunner WaveRunner { get; private set; }
 
         /// <summary>Прогнозований маршрут від входу до Ядра або null, якщо прохід закрито.</summary>
         public IReadOnlyList<Vector2Int> Route { get; private set; }
@@ -50,14 +57,14 @@ namespace Rii.Game
             RoutePreview.Show(Route);
         }
 
-        /// <summary>Випускає одного Біта для перевірки, поки немає хвиль.</summary>
-        public Enemy SpawnTestBit() => Spawner.Spawn(bit);
+        /// <summary>Починає рівень заново.</summary>
+        public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 
         private void Awake()
         {
-            if (level == null || laser == null || bit == null)
+            if (level == null || waves == null || laser == null || bit == null)
             {
-                Debug.LogError("GameSession: не задано LevelConfig, TowerConfig або EnemyConfig. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
+                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, Лазер або Біт. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
                 enabled = false;
                 return;
             }
@@ -95,7 +102,13 @@ namespace Rii.Game
             Spawner = CreateChild<EnemySpawner>("Enemies");
             Spawner.Init(Grid, Wallet, Lives, Events, Enemies, _shapes);
 
-            CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, () => SpawnTestBit());
+            var rules = waves.ToRules();
+            Waves = new WaveCycle(rules, new BitsOnlyPlanner(rules, bit.BudgetCost), Wallet, Lives);
+            Waves.PhaseChanged += OnPhaseChanged;
+            WaveRunner = CreateChild<WaveRunner>("Waves");
+            WaveRunner.Init(Waves, Spawner, new[] { bit });
+
+            CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, Waves, Restart);
 
             Events.TowerPlaced += OnTowerPlaced;
             RefreshRoute();
@@ -117,6 +130,22 @@ namespace Rii.Game
         {
             RefreshRoute();
             Enemies.RerouteAll(Grid);
+        }
+
+        private void OnPhaseChanged(WavePhase phase)
+        {
+            if (Waves.IsFinished)
+                FreezeField();
+        }
+
+        // Рівень закінчено: вороги й вежі завмирають, будувати більше не можна.
+        private void FreezeField()
+        {
+            TowerBuilder.IsLocked = true;
+            foreach (var enemy in Enemies.Alive)
+                enemy.enabled = false;
+            foreach (var tower in TowerBuilder.Towers)
+                tower.enabled = false;
         }
 
         private T CreateChild<T>(string childName) where T : Component

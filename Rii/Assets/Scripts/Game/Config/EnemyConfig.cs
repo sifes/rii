@@ -1,3 +1,4 @@
+using Rii.Waves;
 using UnityEngine;
 
 namespace Rii.Game.Config
@@ -8,6 +9,8 @@ namespace Rii.Game.Config
     [CreateAssetMenu(menuName = "Rii/Ворог", fileName = "Enemy")]
     public sealed class EnemyConfig : ScriptableObject
     {
+        [SerializeField] private EnemyKind kind = EnemyKind.Bit;
+
         [Header("Бій")]
         [SerializeField, Min(1)] private float health = 30f;
         [SerializeField, Min(0.01f)] private float speed = 2f;
@@ -23,6 +26,7 @@ namespace Rii.Game.Config
         [Header("Вигляд")]
         [SerializeField] private Sprite sprite;
 
+        public EnemyKind Kind => kind;
         public float Health => health;
 
         /// <summary>Швидкість у клітинках за секунду.</summary>

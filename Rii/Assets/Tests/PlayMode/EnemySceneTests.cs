@@ -16,7 +16,7 @@ namespace Rii.Tests.PlayMode
         [Test]
         public void T2_BitReachesCore_TakesOneLifeAndDisappears()
         {
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
             Assert.That(bit.Position, Is.EqualTo((Vector2)_session.Grid.Entrance));
 
             var steps = WalkToCore(bit);
@@ -30,7 +30,7 @@ namespace Rii.Tests.PlayMode
         [Test]
         public void T2_TowerAhead_BitGoesAroundSmoothly()
         {
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
             WalkUntilX(bit, 3.5f);
 
             var before = bit.Position;
@@ -45,7 +45,7 @@ namespace Rii.Tests.PlayMode
         [Test]
         public void CellsUnderBit_AreRefusedAndGoldKept()
         {
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
             WalkUntilX(bit, 3.5f);
 
             foreach (var cell in new[] { new Vector2Int(3, 4), new Vector2Int(4, 4) })
@@ -59,9 +59,9 @@ namespace Rii.Tests.PlayMode
         [Test]
         public void TwoBits_EachTakesLife()
         {
-            var first = _session.SpawnTestBit();
+            var first = SpawnBit();
             WalkUntilX(first, 2f);
-            var second = _session.SpawnTestBit();
+            var second = SpawnBit();
 
             WalkToCore(first);
             Assert.That(_session.Enemies.Alive, Is.EqualTo(new[] { second }));
@@ -73,7 +73,7 @@ namespace Rii.Tests.PlayMode
         [UnityTest]
         public IEnumerator Bit_MovesByItselfAndIsDestroyedAtCore()
         {
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
             yield return new WaitForSeconds(0.5f);
             Assert.That(bit.Position.x, Is.GreaterThan(0.5f));
 
@@ -85,11 +85,11 @@ namespace Rii.Tests.PlayMode
         [UnityTest]
         public IEnumerator Snapshot_BitDetour_SavedToLogs()
         {
-            var bit = _session.SpawnTestBit();
+            var bit = SpawnBit();
             WalkUntilX(bit, 3.5f);
             _session.TowerBuilder.TryPlace(new Vector2Int(6, 4));
             WalkUntilX(bit, 5f);
-            _session.SpawnTestBit();
+            SpawnBit();
 
             yield return SaveSnapshot("level1-enemies.png");
         }
