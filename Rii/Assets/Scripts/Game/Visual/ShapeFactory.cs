@@ -1,8 +1,7 @@
 using System;
-using System.Collections.Generic;
+using Rii.Game.Config;
 using Rii.Waves;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Rii.Game.Visual
 {
@@ -17,14 +16,14 @@ namespace Rii.Game.Visual
         private const int RangeResolution = 256;
         private const float FrameThickness = 0.08f;
         private const float RangeRim = 0.008f;
-        private const float RangeFill = 0.12f;
+        private const float RangeFill = 0.05f;
         private const float BlastRim = 0.03f;
         private const float BlastFill = 0.35f;
         private const int StarResolution = 128;
         private const int StarPoints = 8;
         private const float StarInner = 0.33f;
 
-        private readonly List<Object> _owned = new List<Object>();
+        private readonly SpritePainter _painter = new SpritePainter();
 
         public ShapeFactory()
         {
@@ -94,8 +93,12 @@ namespace Rii.Game.Visual
         /// <summary>Товстий хрест — силует Майнера.</summary>
         public Sprite Cross { get; }
 
-        /// <summary>Тимчасовий силует вежі, щоб типи різнилися без кольору.</summary>
-        public Sprite ForTower(TowerKind kind)
+        /// <summary>Фінальний спрайт вежі з конфіга, а поки його немає — силует її типу.</summary>
+        public Sprite ForTower(TowerConfig config) =>
+            config.Sprite != null ? config.Sprite : SilhouetteOf(config.Kind);
+
+        // Типи веж мають різнитися і без кольору.
+        private Sprite SilhouetteOf(TowerKind kind)
         {
             switch (kind)
             {
@@ -107,15 +110,7 @@ namespace Rii.Game.Visual
             }
         }
 
-        public void Dispose()
-        {
-            foreach (var owned in _owned)
-            {
-                if (owned != null)
-                    Object.Destroy(owned);
-            }
-            _owned.Clear();
-        }
+        public void Dispose() => _painter.Dispose();
 
         /// <summary>Тимчасовий силует ворога, щоб типи різнилися без кольору.</summary>
         public Sprite ForEnemy(EnemyKind kind)
@@ -134,38 +129,7 @@ namespace Rii.Game.Visual
         // Альфа з м'яким краєм завширшки в один піксель.
         private static float Edge(float signedDistance) => Mathf.Clamp01(signedDistance * Resolution + 0.5f);
 
-        /// <param name="alpha">Прозорість у точці (u, v), де u і v від −0,5 до 0,5 відносно центру.</param>
-        private Sprite Create(string name, Func<float, float, float> alpha, int resolution = Resolution)
-        {
-            var texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false)
-            {
-                name = name,
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.DontSave,
-            };
-
-            var pixels = new Color32[resolution * resolution];
-            for (var y = 0; y < resolution; y++)
-            {
-                for (var x = 0; x < resolution; x++)
-                {
-                    var u = (x + 0.5f) / resolution - 0.5f;
-                    var v = (y + 0.5f) / resolution - 0.5f;
-                    var a = (byte)Mathf.RoundToInt(alpha(u, v) * 255f);
-                    pixels[y * resolution + x] = new Color32(255, 255, 255, a);
-                }
-            }
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-
-            var sprite = Sprite.Create(texture, new Rect(0, 0, resolution, resolution), new Vector2(0.5f, 0.5f), resolution);
-            sprite.name = name;
-            sprite.hideFlags = HideFlags.DontSave;
-
-            _owned.Add(sprite);
-            _owned.Add(texture);
-            return sprite;
-        }
+        private Sprite Create(string name, Func<float, float, float> alpha, int resolution = Resolution) =>
+            _painter.Paint(name, alpha, resolution, resolution);
     }
 }

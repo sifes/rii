@@ -13,7 +13,8 @@ namespace Rii.Game.Towers
     /// </summary>
     public abstract class Tower : MonoBehaviour
     {
-        private const float BodyScale = 0.72f;
+        /// <summary>Розмір силуету вежі в клітинках.</summary>
+        public const float BodyScale = 0.72f;
 
         private bool _isReady;
 
@@ -33,8 +34,8 @@ namespace Rii.Game.Towers
             Position = CellMath.CellCenter(cell);
             transform.localPosition = Position;
 
-            var sprite = config.Sprite != null ? config.Sprite : shapes.ForTower(config.Kind);
-            SpriteObjects.Create(transform, "Body", sprite, Palette.Player, SortingOrders.Towers, Vector2.zero, BodyScale);
+            SpriteObjects.Create(transform, "Body", shapes.ForTower(config), Palette.Player,
+                SortingOrders.Towers, Vector2.zero, BodyScale);
 
             OnInit(shapes);
             _isReady = true;

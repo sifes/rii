@@ -22,6 +22,21 @@ namespace Rii.Game.Visual
         public static readonly Color Range = new Color(Player.r, Player.g, Player.b, 0.7f);
         public static readonly Color HealthFill = new Color32(0x4C, 0xE0, 0x7A, 0xFF);
         public static readonly Color HealthBack = new Color32(0x05, 0x08, 0x14, 0xE6);
+
+        /// <summary>Силует вежі, яку збираються поставити.</summary>
+        public static readonly Color Ghost = new Color(Player.r, Player.g, Player.b, 0.5f);
+
+        public static readonly Color Panel = new Color32(0x11, 0x1A, 0x36, 0xFF);
+        public static readonly Color Line = new Color32(0x2B, 0x3B, 0x6B, 0xFF);
+        public static readonly Color Text = new Color32(0xEA, 0xF2, 0xFF, 0xFF);
+        public static readonly Color TextMuted = new Color32(0x93, 0xA6, 0xCC, 0xFF);
+        public static readonly Color IconMuted = new Color32(0x4A, 0x5C, 0x86, 0xFF);
+        public static readonly Color Unaffordable = new Color32(0xFF, 0x4D, 0x4D, 0xFF);
+
+        /// <summary>Тло вибраної картки й увімкненої кнопки.</summary>
+        public static readonly Color ActiveFill = new Color32(0x17, 0x42, 0x4F, 0xFF);
+        public static readonly Color HintFill = new Color32(0x26, 0x2A, 0x37, 0xFF);
+        public static readonly Color Shade = new Color32(0x06, 0x09, 0x17, 0xCC);
     }
 
     /// <summary>Порядок малювання спрайтів: що лежить вище, те видно поверх.</summary>
@@ -36,6 +51,8 @@ namespace Rii.Game.Visual
         public const int Beam = 16;
         public const int HpBarBack = 17;
         public const int HpBarFill = 18;
+        public const int Ghost = 19;
         public const int Hover = 20;
+        public const int Interface = 100;
     }
 }

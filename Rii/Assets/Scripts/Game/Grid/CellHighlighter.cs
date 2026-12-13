@@ -22,6 +22,9 @@ namespace Rii.Game.Grid
         /// <summary>Чи можна діяти на клітинці; null — рамка нейтральна.</summary>
         public Func<Vector2Int, bool> CanAct { get; set; }
 
+        /// <summary>Чи закрито точку екрана інтерфейсом; null — інтерфейсу немає.</summary>
+        public Func<Vector2, bool> IsCovered { get; set; }
+
         public Color CurrentColor => _marker.color;
 
         public void Init(GridMap grid, Camera camera, ShapeFactory shapes)
@@ -42,7 +45,14 @@ namespace Rii.Game.Grid
                 return;
             }
 
-            ShowAt(CellMath.CellAt(_camera.ScreenToWorldPoint(mouse.position.ReadValue())));
+            var pointer = mouse.position.ReadValue();
+            if (IsCovered != null && IsCovered(pointer))
+            {
+                Hide();
+                return;
+            }
+
+            ShowAt(CellMath.CellAt(_camera.ScreenToWorldPoint(pointer)));
         }
 
         /// <summary>Показує рамку на клітинці; поза полем ховає її.</summary>

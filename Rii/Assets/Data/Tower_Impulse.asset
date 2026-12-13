@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Rii.Game::Rii.Game.Config.TowerConfig
   kind: 1
   displayName: "\u0406\u043C\u043F\u0443\u043B\u044C\u0441"
+  role: "\u0412\u0438\u0431\u0443\u0445 \u043F\u043E \u0433\u0440\u0443\u043F\u0456"
   cost: 150
   damage: 8
   shotsPerSecond: 0.5

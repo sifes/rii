@@ -12,6 +12,7 @@ namespace Rii.Game.Config
     {
         [SerializeField] private TowerKind kind = TowerKind.Laser;
         [SerializeField] private string displayName = "Лазер";
+        [SerializeField] private string role = "Промінь в одну ціль";
         [SerializeField, Min(0)] private int cost = 100;
 
         [Header("Бій")]
@@ -37,6 +38,9 @@ namespace Rii.Game.Config
 
         /// <summary>Назва вежі, яку бачить гравець.</summary>
         public string DisplayName => displayName;
+
+        /// <summary>Що робить вежа, одним рядком для картки магазину.</summary>
+        public string Role => role;
 
         public int Cost => cost;
         public float Damage => damage;
@@ -68,16 +72,16 @@ namespace Rii.Game.Config
                 case TowerKind.Laser:
                     break;
                 case TowerKind.Impulse:
-                    config.SetBase("Імпульс", cost: 150, damage: 8f, shotsPerSecond: 0.5f, range: 2.5f);
+                    config.SetBase("Імпульс", "Вибух по групі", cost: 150, damage: 8f, shotsPerSecond: 0.5f, range: 2.5f);
                     config.blastRadius = 1.5f;
                     break;
                 case TowerKind.Lag:
-                    config.SetBase("Лаг", cost: 120, damage: 0f, shotsPerSecond: 0.5f, range: 2.5f);
+                    config.SetBase("Лаг", "Сповільнює поруч", cost: 120, damage: 0f, shotsPerSecond: 0.5f, range: 2.5f);
                     config.slow = 0.5f;
                     config.slowSeconds = 1.5f;
                     break;
                 case TowerKind.Miner:
-                    config.SetBase("Майнер", cost: 150, damage: 0f, shotsPerSecond: 0f, range: 0f);
+                    config.SetBase("Майнер", "Приносить золото", cost: 150, damage: 0f, shotsPerSecond: 0f, range: 0f);
                     config.income = 15;
                     config.incomeInterval = 5f;
                     break;
@@ -87,9 +91,10 @@ namespace Rii.Game.Config
             return config;
         }
 
-        private void SetBase(string displayName, int cost, float damage, float shotsPerSecond, float range)
+        private void SetBase(string displayName, string role, int cost, float damage, float shotsPerSecond, float range)
         {
             this.displayName = displayName;
+            this.role = role;
             this.cost = cost;
             this.damage = damage;
             this.shotsPerSecond = shotsPerSecond;

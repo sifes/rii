@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Rii.Game;
 using Rii.Game.Config;
+using Rii.Game.UI;
 using Rii.Game.Visual;
 using Rii.Waves;
 using UnityEditor;
@@ -58,10 +59,11 @@ namespace Rii.EditorTools
                 .Select(kind => LoadOrCreate(EnemyAssetPrefix + kind + ".asset", () => EnemyConfig.CreateDefault(kind)))
                 .ToArray();
             var waves = LoadOrCreate(WavesAssetPath, ScriptableObject.CreateInstance<WaveConfig>);
+            var theme = UiAssetsBuilder.LoadOrBuild();
 
             CreateCamera(level);
             CreateGlobalLight();
-            CreateSession(level, waves, towers, enemies);
+            CreateSession(level, waves, towers, enemies, theme);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -92,7 +94,8 @@ namespace Rii.EditorTools
             light.lightType = Light2D.LightType.Global;
         }
 
-        private static void CreateSession(LevelConfig level, WaveConfig waves, TowerConfig[] towers, EnemyConfig[] enemies)
+        private static void CreateSession(LevelConfig level, WaveConfig waves, TowerConfig[] towers,
+            EnemyConfig[] enemies, UiTheme theme)
         {
             var go = new GameObject("GameSession");
             var session = go.AddComponent<GameSession>();
@@ -102,6 +105,7 @@ namespace Rii.EditorTools
             Connect(serialized, "waves", waves);
             ConnectAll(serialized, "towers", towers);
             ConnectAll(serialized, "enemies", enemies);
+            Connect(serialized, "theme", theme);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

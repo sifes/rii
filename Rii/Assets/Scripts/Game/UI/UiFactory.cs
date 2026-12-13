@@ -1,0 +1,123 @@
+using System;
+using Rii.Game.Visual;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Rii.Game.UI
+{
+    /// <summary>Збирає елементи інтерфейсу в одному стилі: панелі, написи, кнопки.</summary>
+    public sealed class UiFactory : IDisposable
+    {
+        private readonly UiTheme _theme;
+
+        public UiFactory(UiTheme theme)
+        {
+            if (theme == null)
+                throw new ArgumentNullException(nameof(theme));
+            _theme = theme;
+        }
+
+        public UiShapes Shapes { get; } = new UiShapes();
+
+        public void Dispose() => Shapes.Dispose();
+
+        public RectTransform Group(Transform parent, string name)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return (RectTransform)go.transform;
+        }
+
+        /// <param name="sprite">null — звичайний прямокутник.</param>
+        /// <param name="blocksClicks">Чи перехоплює панель кліки, щоб вони не дійшли до поля.</param>
+        public Image Panel(Transform parent, string name, Color color, Sprite sprite = null, bool blocksClicks = false)
+        {
+            var image = Group(parent, name).gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = blocksClicks;
+            if (sprite != null && sprite.border != Vector4.zero)
+                image.type = Image.Type.Sliced;
+            else
+                image.preserveAspect = sprite != null;
+            return image;
+        }
+
+        public TMP_Text Label(Transform parent, string name, string text, float size, Color color,
+            bool bold = false, TextAlignmentOptions align = TextAlignmentOptions.Left)
+        {
+            var label = Group(parent, name).gameObject.AddComponent<TextMeshProUGUI>();
+            label.font = bold ? _theme.Bold : _theme.Regular;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = align;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            label.text = text;
+            return label;
+        }
+
+        /// <summary>Ряд, де кожен елемент має власну ширину, а між сусідами — проміжок spacing.</summary>
+        public HorizontalLayoutGroup Row(Transform parent, string name, float spacing, TextAnchor align)
+        {
+            var row = Group(parent, name).gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = spacing;
+            row.childAlignment = align;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+            return row;
+        }
+
+        /// <summary>Іконка сталого розміру для ряду.</summary>
+        public Image RowIcon(Transform row, string name, Sprite sprite, Color color, float size)
+        {
+            var icon = Panel(row, name, color, sprite);
+            var layout = icon.gameObject.AddComponent<LayoutElement>();
+            layout.preferredWidth = layout.preferredHeight = size;
+            return icon;
+        }
+
+        public UiButton Button(Transform parent, string name, string text, float fontSize, Action onClick,
+            ButtonStyle style = ButtonStyle.Normal)
+        {
+            var fill = Panel(parent, name, Palette.Cell, Shapes.Panel, blocksClicks: true);
+            var frame = Panel(fill.transform, "Frame", Palette.Line, Shapes.Frame).Stretch();
+            var label = Label(fill.transform, "Label", text, fontSize, Palette.Text, true, TextAlignmentOptions.Center)
+                .Stretch();
+
+            var button = fill.gameObject.AddComponent<UiButton>();
+            button.Init(MakeClickable(fill, onClick), fill, frame, label, Shapes);
+            button.SetStyle(style);
+            return button;
+        }
+
+        /// <summary>
+        /// Робить панель клікабельною: під курсором вона світлішає. Клавіатурою кнопки
+        /// не натискаються, бо Пробіл і цифри належать рівню.
+        /// </summary>
+        public Button MakeClickable(Image panel, Action onClick)
+        {
+            var light = Panel(panel.transform, "Light", Color.white, panel.sprite).Stretch();
+            var button = panel.gameObject.AddComponent<Button>();
+            button.targetGraphic = light;
+            button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+            button.colors = new ColorBlock
+            {
+                normalColor = White(0f),
+                highlightedColor = White(0.08f),
+                pressedColor = White(0.18f),
+                selectedColor = White(0f),
+                disabledColor = White(0f),
+                colorMultiplier = 1f,
+                fadeDuration = 0.08f,
+            };
+            button.onClick.AddListener(() => onClick());
+            return button;
+        }
+
+        private static Color White(float alpha) => new Color(1f, 1f, 1f, alpha);
+    }
+}

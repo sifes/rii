@@ -66,6 +66,9 @@ namespace Rii.Waves
         /// <summary>Скільки секунд лишилося будувати; поза фазою будівництва — 0.</summary>
         public float BuildTimeLeft { get; private set; }
 
+        /// <summary>Скільки ворогів хвилі ще не вибуло, разом із тими, що не вийшли на поле.</summary>
+        public int EnemiesLeft => _plan.Count - _resolved;
+
         public bool IsFinished => Phase == WavePhase.Victory || Phase == WavePhase.Defeat;
 
         public void Tick(float deltaTime)

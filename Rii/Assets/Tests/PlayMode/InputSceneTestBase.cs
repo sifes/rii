@@ -2,6 +2,7 @@ using System.Collections;
 using NUnit.Framework;
 using Rii.Grid;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
@@ -20,8 +21,8 @@ namespace Rii.Tests.PlayMode
 
         protected override TowerKind? InitialTower => null;
 
-        [SetUp]
-        public void AddDevices()
+        // Пристрої потрібні до завантаження сцени: її інтерфейс під'єднується до них одразу.
+        protected override void BeforeLoad()
         {
             _input.Setup();
             _mouse = InputSystem.AddDevice<Mouse>();
@@ -29,7 +30,14 @@ namespace Rii.Tests.PlayMode
         }
 
         [TearDown]
-        public void RemoveDevices() => _input.TearDown();
+        public void RemoveDevices()
+        {
+            // Інтерфейс відпускає пристрої раніше, ніж їх прибере тест.
+            var events = Object.FindFirstObjectByType<EventSystem>();
+            if (events != null)
+                events.gameObject.SetActive(false);
+            _input.TearDown();
+        }
 
         /// <summary>Натискає й відпускає кнопку; кожна дія триває один кадр.</summary>
         protected IEnumerator Press(ButtonControl button)
@@ -40,11 +48,28 @@ namespace Rii.Tests.PlayMode
             yield return null;
         }
 
-        protected IEnumerator PointAt(Vector2Int cell)
+        protected IEnumerator PointAt(Vector2Int cell) =>
+            PointAtScreen(_camera.WorldToScreenPoint(CellMath.CellCenter(cell)));
+
+        /// <summary>Наводить курсор на середину елемента інтерфейсу.</summary>
+        protected IEnumerator PointAt(Component element) => PointAtScreen(ScreenCenterOf(element));
+
+        protected IEnumerator PointAtScreen(Vector2 point)
         {
-            Vector2 screen = _camera.WorldToScreenPoint(CellMath.CellCenter(cell));
-            _input.Set(_mouse.position, screen, queueEventOnly: true);
+            _input.Set(_mouse.position, point, queueEventOnly: true);
             yield return null;
+        }
+
+        protected IEnumerator Click(Component element)
+        {
+            yield return PointAt(element);
+            yield return Press(_mouse.leftButton);
+        }
+
+        protected Vector2 ScreenCenterOf(Component element)
+        {
+            var rect = (RectTransform)element.transform;
+            return _camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center));
         }
 
         protected IEnumerator ClickCell(Vector2Int cell)

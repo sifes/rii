@@ -3,16 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 using Rii.Economy;
 using Rii.Game.Config;
+#if UNITY_EDITOR
 using Rii.Game.Debugging;
+#endif
 using Rii.Game.Enemies;
 using Rii.Game.Grid;
 using Rii.Game.Input;
 using Rii.Game.Navigation;
 using Rii.Game.Towers;
+using Rii.Game.UI;
 using Rii.Game.Visual;
 using Rii.Game.Waves;
 using Rii.Grid;
 using Rii.Navigation;
+using Rii.Session;
 using Rii.Waves;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +35,8 @@ namespace Rii.Game
         [Tooltip("Порядок у магазині: клавіші 1–4")]
         [SerializeField] private TowerConfig[] towers;
         [SerializeField] private EnemyConfig[] enemies;
+        [Tooltip("Без теми рівень працює, але інтерфейсу немає")]
+        [SerializeField] private UiTheme theme;
 
         private ShapeFactory _shapes;
 
@@ -56,6 +62,10 @@ namespace Rii.Game
         public EnemySpawner Spawner { get; private set; }
         public WaveCycle Waves { get; private set; }
         public WaveRunner WaveRunner { get; private set; }
+        public GameSpeed Speed { get; private set; }
+
+        /// <summary>Інтерфейс рівня; null, якщо теми не задано.</summary>
+        public Hud Hud { get; private set; }
 
         /// <summary>Прогнозований маршрут від входу до Ядра або null, якщо прохід закрито.</summary>
         public IReadOnlyList<Vector2Int> Route { get; private set; }
@@ -139,12 +149,20 @@ namespace Rii.Game
             WaveRunner = CreateChild<WaveRunner>("Waves");
             WaveRunner.Init(Waves, Spawner, enemies);
 
-            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves);
+            Speed = new GameSpeed();
+            Speed.Changed += ApplySpeed;
+
+            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves, Speed);
 
 #if UNITY_EDITOR
             CreateChild<DebugKeys>("DebugKeys").Init(Wallet, Enemies);
 #endif
-            CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, Waves, TowerBuilder, towers, Restart);
+            if (theme != null)
+            {
+                Hud = CreateChild<Hud>("Hud");
+                Hud.Init(this, theme, camera, _shapes);
+                Highlighter.IsCovered = Hud.Canvas.IsCovered;
+            }
 
             Events.TowerPlaced += OnTowerPlaced;
             RefreshRoute();
@@ -159,8 +177,16 @@ namespace Rii.Game
         {
             if (Events != null)
                 Events.TowerPlaced -= OnTowerPlaced;
+            // Наступна сцена має початися зі звичайною швидкістю.
+            if (Speed != null)
+            {
+                Speed.Changed -= ApplySpeed;
+                Time.timeScale = 1f;
+            }
             _shapes?.Dispose();
         }
+
+        private void ApplySpeed() => Time.timeScale = Speed.Scale;
 
         private void OnTowerPlaced(Vector2Int cell, TowerKind kind)
         {
