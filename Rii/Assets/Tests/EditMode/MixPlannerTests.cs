@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Rii.Adaptation;
 using Rii.Game.Config;
 using Rii.Waves;
 using UnityEngine;
@@ -34,7 +35,7 @@ namespace Rii.Tests
         }
 
         private MixPlanner Planner(Difficulty difficulty = Difficulty.Normal) =>
-            new MixPlanner(new WaveRules(), DifficultyRules.StartFactor(difficulty), _prices, _mix, _bossWave);
+            new MixPlanner(new WaveRules(), new DirectorRules().RangeFor(difficulty).Start, _prices, _mix, _bossWave);
 
         // Хвиля, Біти, Щити, Стрибуни, групи Рійків, бос.
         [TestCase(1, 10, 0, 0, 0, 0)]

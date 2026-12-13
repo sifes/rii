@@ -24,6 +24,7 @@ namespace Rii.Tests
             Assert.That(_tower.DisplayName, Is.EqualTo(name));
             Assert.That(_tower.Damage, Is.EqualTo(damage));
             Assert.That(_tower.ShotsPerSecond, Is.EqualTo(rate));
+            Assert.That(_tower.DamagePerSecond, Is.EqualTo(damage * rate));
             Assert.That(_tower.Range, Is.EqualTo(range));
             Assert.That(_tower.Cost, Is.EqualTo(cost));
         }

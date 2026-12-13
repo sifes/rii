@@ -71,6 +71,7 @@ Scripts/Logic/
   Navigation/DangerMap.cs         накопичення шкоди, нормування, вартість кроку
   Navigation/Navigator.cs         маршрут до Ядра з обережністю ворога
   Navigation/RouteTrend.cs        найкоротший шлях / північ / південь
+  Economy/DamageTally.cs          шкода за типом вежі: для хвилі й для всієї гри
   Adaptation/DirectorRules.cs     числа Директора, межі k за складністю
   Adaptation/WaveReport.cs        підсумок хвилі: M, L, шкода за типом вежі
   Adaptation/WaveObserver.cs      збирає WaveReport з подій гри
@@ -118,7 +119,7 @@ Data/Director.asset
 
 **Інтерфейси**
 - `DirectorRules`: усі числа з «Глобальних обмежень», `FactorRange RangeFor(Difficulty)` (`Start`, `Min`, `Max`). Замінює `DifficultyRules`.
-- `WaveReport`: `Wave`, `LivesLost`, `LivesLeft`, `MaxLives`, `TowerDps`, `Duration`, `WaveHealth`, `float Margin`, `TowerKind? MainTower`, `float MainShare`. За нульового `WaveHealth` `Margin` = 0.
+- `WaveReport`: `Wave`, `LivesLost`, `LivesLeft`, `MaxLives`, `TowerDps`, `Duration`, `WaveHealth`, `float Margin`, `TowerKind? MainTower`, `float MainTowerShare`. За нульового `WaveHealth` `Margin` = 0.
 - `WaveObserver(GameEvents, CoreLives, WaveCycle, Func<EnemyKind, float> healthOf, Func<float> towerDps)`: `WaveReport Finish()`.
 - `WaveCycle.AttackTime` — секунди поточної атаки.
 - `Director(DirectorRules, Difficulty)`: `float Factor`, `SwarmMood Mood` (`Calm | Adapting | Pressing`), `int RewardBonusPercent`, `IReadOnlyList<float> FactorByWave`, `void Consider(WaveReport)`.
@@ -132,7 +133,7 @@ Data/Director.asset
 - `SameReports_SameDecisions`.
 - `WaveObserverTests`: шкода й життя попередньої хвилі не потрапляють у наступну; HP групи Рійків — 64.
 
-**Перевірка в Play mode.** Гра йде як раніше, консоль чиста.
+**Перевірка в Play mode.** Гра йде як раніше. У консолі редактора після кожної хвилі з'являється рядок журналу: M, втрачені життя, k. Попереджень немає.
 
 ### Крок 3. Бюджет, контрпік і нагорода в грі
 
