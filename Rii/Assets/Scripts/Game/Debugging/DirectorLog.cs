@@ -12,8 +12,9 @@ namespace Rii.Game.Debugging
         {
             var before = director.FactorByWave[report.Wave - 1];
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "Рій, хвиля {0}: запас M = {1:0.00}, втрачено життів {2}, k {3:0.00} → {4:0.00}, стан {5}, надбавка {6}%",
-                report.Wave, report.Margin, report.LivesLost, before, director.Factor, director.Mood, director.RewardBonusPercent));
+                "Рій, хвиля {0}: запас M = {1:0.00}, втрачено життів {2}, k {3:0.00} → {4:0.00}, стан {5}, надбавка {6}%, контрпік {7}",
+                report.Wave, report.Margin, report.LivesLost, before, director.Factor, director.Mood, director.RewardBonusPercent,
+                director.Counter?.ToString() ?? "немає"));
         }
     }
 }

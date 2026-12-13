@@ -78,6 +78,8 @@ Scripts/Logic/
   Adaptation/Director.cs          k, стан, контрпік, журнал рішень
   Adaptation/IntentText.cs        рядки панелі намірів
   Economy/RewardBonus.cs          +10% без втрати часток золота
+  Waves/WaveDemand.cs             чого Рій хоче від хвилі: k і контрпік
+  Waves/WavePurchases.cs          що куплено на бюджет хвилі
   Waves/MixPlanner.cs             бере k і контрпік у Директора
   Waves/Difficulty.cs             лишається тільки enum, стартове k іде в DirectorRules
 Scripts/Game/
@@ -140,8 +142,8 @@ Data/Director.asset
 Гілка `feature/counter-pick`.
 
 **Інтерфейси**
-- `Director.Counter`: `EnemyKind?` на наступну хвилю, `Director.CounterShare`: частка шкоди вежі, що його викликала.
-- `MixPlanner` отримує k і контрпік перед кожною хвилею. `WavePurchases`: кількість покупок за типом і `CounterPurchases` — число для рядка «+3 Щити».
+- `Director`: `EnemyKind? Counter` на наступну хвилю, `WaveReport LastReport` з часткою шкоди вежі, що його викликала, `WaveDemand Demand` для планувальника.
+- `MixPlanner` отримує k і контрпік перед кожною хвилею. `WavePurchases`: `Budget`, `CountOf(EnemyKind)` і `CounterCount` — число для рядка «+3 Щити».
 - `RewardBonus`: `int Apply(int reward)`, `int Percent`.
 - `DirectorConfig` → `Assets/Data/Director.asset`, створює його «Rii → Зібрати сцени».
 
@@ -165,7 +167,7 @@ Data/Director.asset
 - `ThreeLivesLost_NextBudgetSmaller` (T4), `Dominating_RewardPlus10Once` (T5).
 - `Wave_SpawnsWithinBudget_ThenBuildPhase` — вимога GDD.
 - `Restart_ForgetsEverything`.
-- Наскрізний `WaveSceneTests` з 603 ворогами: нові числа рахуємо вручну за таблицею складу, а не беремо з результату тесту.
+- Наскрізні тести на 15 хвиль: замість 603 ворогів тепер 515, якщо всіх убито Лазером, і 580, якщо Імпульсом. Числа пораховано окремо від коду гри.
 
 **Перевірка в Play mode.** Пройди хвилі 1–3 самими Лазерами: на 4-й буде 4 Щити. Клавіша K у редакторі рахується як шкода Лазера, тож теж викликає Щити.
 

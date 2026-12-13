@@ -33,6 +33,7 @@ namespace Rii.Game
     {
         [SerializeField] private LevelConfig level;
         [SerializeField] private WaveConfig waves;
+        [SerializeField] private DirectorConfig director;
         [Tooltip("Порядок у магазині: клавіші 1–4")]
         [SerializeField] private TowerConfig[] towers;
         [SerializeField] private EnemyConfig[] enemies;
@@ -42,6 +43,7 @@ namespace Rii.Game
         private ShapeFactory _shapes;
         private Difficulty? _configuredDifficulty;
         private WaveObserver _observer;
+        private RewardBonus _rewardBonus;
 
         public LevelConfig Level => level;
         /// <summary>Вежі в порядку магазину й клавіш 1–4.</summary>
@@ -69,6 +71,7 @@ namespace Rii.Game
         public WaveCycle Waves { get; private set; }
         public WaveRunner WaveRunner { get; private set; }
         public Director Director { get; private set; }
+        public MixPlanner Planner { get; private set; }
         public GameSpeed Speed { get; private set; }
 
         /// <summary>Інтерфейс рівня; null, якщо теми не задано.</summary>
@@ -94,7 +97,7 @@ namespace Rii.Game
         /// <summary>
         /// Задає конфіги з коду, без сцени. Викликати до Awake, тобто поки об'єкт неактивний.
         /// </summary>
-        public void Configure(LevelConfig levelConfig, WaveConfig waveConfig,
+        public void Configure(LevelConfig levelConfig, WaveConfig waveConfig, DirectorConfig directorConfig,
             TowerConfig[] towerConfigs, EnemyConfig[] enemyConfigs,
             Difficulty difficulty = Difficulty.Normal)
         {
@@ -103,6 +106,7 @@ namespace Rii.Game
 
             level = levelConfig;
             waves = waveConfig;
+            director = directorConfig;
             towers = towerConfigs;
             enemies = enemyConfigs;
             _configuredDifficulty = difficulty;
@@ -110,9 +114,9 @@ namespace Rii.Game
 
         private void Awake()
         {
-            if (level == null || waves == null || !IsFilled(towers) || !IsFilled(enemies))
+            if (level == null || waves == null || director == null || !IsFilled(towers) || !IsFilled(enemies))
             {
-                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, вежі або вороги. Зберіть сцену через меню Rii → Зібрати сцени.", this);
+                Debug.LogError("GameSession: не задано один із конфігів: рівень, хвилі, Директор, вежі або вороги. Зберіть сцену через меню Rii → Зібрати сцени.", this);
                 enabled = false;
                 return;
             }
@@ -152,13 +156,14 @@ namespace Rii.Game
             RangeIndicator.Init(Highlighter, TowerBuilder, _shapes);
 
             Spawner = CreateChild<EnemySpawner>("Enemies");
-            Spawner.Init(Navigator, Wallet, Lives, Events, Enemies, _shapes);
+            _rewardBonus = new RewardBonus();
+            Spawner.Init(Navigator, Wallet, _rewardBonus, Lives, Events, Enemies, _shapes);
 
             var rules = waves.ToRules();
-            Director = new Director(new DirectorRules(), Difficulty);
-            var planner = new MixPlanner(rules, Director.Factor,
+            Director = new Director(director.ToRules(), Difficulty);
+            Planner = new MixPlanner(rules, () => Director.Demand,
                 enemies.ToDictionary(config => config.Kind, config => config.Price), waves.Mix, waves.BossWave);
-            Waves = new WaveCycle(rules, planner, Wallet, Lives);
+            Waves = new WaveCycle(rules, Planner, Wallet, Lives);
             _observer = new WaveObserver(Events, Lives, Waves, kind => EnemyConfigOf(kind).Health,
                 () => TowerBuilder.Towers.Sum(tower => tower.Config.DamagePerSecond));
             Waves.PhaseChanged += OnPhaseChanged;
@@ -249,6 +254,7 @@ namespace Rii.Game
 
             var report = _observer.Report();
             Director.Consider(report);
+            _rewardBonus.Percent = Director.RewardBonusPercent;
 #if UNITY_EDITOR
             DirectorLog.Write(report, Director);
 #endif

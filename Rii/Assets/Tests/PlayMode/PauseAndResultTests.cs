@@ -181,8 +181,9 @@ namespace Rii.Tests.PlayMode
 
             Assert.That(Result.Title, Is.EqualTo("Перемога"));
             Assert.That(Result.Stars, Is.EqualTo(stars));
-            Assert.That(Result.KillsText, Is.EqualTo("603"));
-            Assert.That(Result.EarnedText, Is.EqualTo("3 099"));
+            // Усіх убито «Імпульсом», тож із 4-ї хвилі контрпік заміняє частину Бітів Стрибунами.
+            Assert.That(Result.KillsText, Is.EqualTo("580"));
+            Assert.That(Result.EarnedText, Is.EqualTo("3 100"));
         }
 
         [UnityTest]

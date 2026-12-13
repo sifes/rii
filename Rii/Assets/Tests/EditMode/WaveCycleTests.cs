@@ -33,7 +33,7 @@ namespace Rii.Tests
         {
             _wallet = new Wallet(StartGold);
             _lives = new CoreLives(20);
-            _cycle = new WaveCycle(rules, new MixPlanner(rules, 1f, prices ?? BitPrice, new MixShare[0], bossWave: 0), _wallet, _lives);
+            _cycle = new WaveCycle(rules, new MixPlanner(rules, () => new WaveDemand(1f), prices ?? BitPrice, new MixShare[0], bossWave: 0), _wallet, _lives);
             _spawned = 0;
             _ended = new List<int>();
             _phases = new List<WavePhase>();

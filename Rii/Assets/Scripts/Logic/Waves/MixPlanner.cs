@@ -52,9 +52,9 @@ namespace Rii.Waves
     }
 
     /// <summary>
-    /// Склад хвилі за сталими частками: спершу бос, потім частки типів, решта бюджету — на Бітів.
-    /// Типи перемішано рівномірно, бос виходить останнім. Однакові вхідні дані дають однакову хвилю.
-    /// На етапі 3 склад визначатиме Директор.
+    /// Складає хвилю на бюджет, який задає Рій: спершу бос, потім сталі частки типів і контрпік,
+    /// решта — на Бітів. Тобто контрпік заміняє саме Бітів. Типи перемішано рівномірно,
+    /// бос виходить останнім. Однакові вхідні дані дають однакову хвилю.
     /// </summary>
     public sealed class MixPlanner : IWavePlanner
     {
@@ -62,39 +62,36 @@ namespace Rii.Waves
         private const double Epsilon = 1e-3;
 
         private readonly WaveRules _rules;
-        private readonly float _budgetFactor;
+        private readonly Func<WaveDemand> _demand;
         private readonly IReadOnlyDictionary<EnemyKind, EnemyPrice> _prices;
         private readonly IReadOnlyList<MixShare> _shares;
         private readonly int _bossWave;
 
-        /// <param name="budgetFactor">Множник бюджету k; дробовий бюджет округлюється вниз.</param>
+        /// <param name="demand">Вимоги Рою до хвилі, що готується; дробовий бюджет округлюється вниз.</param>
         /// <param name="bossWave">Хвиля, на якій виходить бос; 0 — боса немає.</param>
-        public MixPlanner(WaveRules rules, float budgetFactor, IReadOnlyDictionary<EnemyKind, EnemyPrice> prices,
+        public MixPlanner(WaveRules rules, Func<WaveDemand> demand, IReadOnlyDictionary<EnemyKind, EnemyPrice> prices,
             IReadOnlyList<MixShare> shares, int bossWave)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
+            _demand = demand ?? throw new ArgumentNullException(nameof(demand));
             _prices = prices ?? throw new ArgumentNullException(nameof(prices));
             _shares = shares ?? throw new ArgumentNullException(nameof(shares));
-            if (!(budgetFactor > 0f))
-                throw new ArgumentOutOfRangeException(nameof(budgetFactor), budgetFactor, "Множник має бути більшим за нуль");
             if (shares.Sum(share => share.SharePercent) > 100)
                 throw new ArgumentException("Частки ворогів разом перевищують 100%", nameof(shares));
 
-            _budgetFactor = budgetFactor;
             _bossWave = bossWave;
         }
 
-        public int BudgetFor(int wave) => (int)Math.Floor(_rules.BaseBudgetFor(wave) * (double)_budgetFactor + Epsilon);
-
-        /// <summary>Скільки покупок кожного типу робить хвиля.</summary>
-        public IReadOnlyDictionary<EnemyKind, int> Purchases(int wave)
+        /// <summary>Що купить хвиля за теперішніх вимог Рою.</summary>
+        public WavePurchases Purchases(int wave)
         {
-            var purchases = new Dictionary<EnemyKind, int>();
-            var budget = BudgetFor(wave);
+            var demand = _demand();
+            var purchases = new WavePurchases((int)Math.Floor(_rules.BaseBudgetFor(wave) * (double)demand.Factor + Epsilon));
+            var budget = purchases.Budget;
 
             if (wave == _bossWave && budget >= PriceOf(EnemyKind.Boss).Cost)
             {
-                purchases[EnemyKind.Boss] = 1;
+                purchases.Add(EnemyKind.Boss, 1);
                 budget -= PriceOf(EnemyKind.Boss).Cost;
             }
 
@@ -105,22 +102,26 @@ namespace Rii.Waves
                     continue;
                 var cost = PriceOf(share.Kind).Cost;
                 var count = budget * share.SharePercent / 100 / cost;
-                if (count == 0)
-                    continue;
-                purchases[share.Kind] = count;
+                purchases.Add(share.Kind, count);
                 left -= count * cost;
             }
 
-            var bits = left / PriceOf(EnemyKind.Bit).Cost;
-            if (bits > 0)
-                purchases[EnemyKind.Bit] = bits;
+            if (demand.Counter is { } counter)
+            {
+                var cost = PriceOf(counter).Cost;
+                var count = Math.Min(budget * demand.CounterPercent / 100, left) / cost;
+                purchases.AddCounter(counter, count);
+                left -= count * cost;
+            }
+
+            purchases.Add(EnemyKind.Bit, left / PriceOf(EnemyKind.Bit).Cost);
             return purchases;
         }
 
         public IReadOnlyList<SpawnOrder> Plan(int wave)
         {
             // Покупка j із c однакових стає на місце (j + 0,5) / c, тому кожен тип розтягнуто на всю хвилю.
-            var purchases = Purchases(wave);
+            var purchases = Purchases(wave).Counts;
             var queue = purchases
                 .Where(purchase => purchase.Key != EnemyKind.Boss)
                 .SelectMany(purchase => Enumerable.Range(0, purchase.Value)

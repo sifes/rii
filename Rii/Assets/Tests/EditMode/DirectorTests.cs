@@ -156,6 +156,51 @@ namespace Rii.Tests
             Assert.That(other.FactorByWave.ToArray(), Is.EqualTo(_director.FactorByWave.ToArray()));
         }
 
+        // Рівно 60% — ще не привід.
+        [TestCase(TowerKind.Laser, 0.6f, null)]
+        [TestCase(TowerKind.Laser, 0.61f, EnemyKind.Shield)]
+        [TestCase(TowerKind.Impulse, 0.61f, EnemyKind.Jumper)]
+        [TestCase(TowerKind.Impulse, 1f, EnemyKind.Jumper)]
+        public void Counter_WhenOneTowerDealsOver60Percent(TowerKind tower, float share, EnemyKind? counter)
+        {
+            PlayWithTower(tower, share);
+
+            Assert.That(_director.Counter, Is.EqualTo(counter));
+            Assert.That(_director.Demand.Counter, Is.EqualTo(counter));
+            Assert.That(_director.Demand.CounterPercent, Is.EqualTo(30));
+        }
+
+        [Test]
+        public void Counter_FirstAnswersWave3()
+        {
+            _director = new Director(new DirectorRules(), Difficulty.Normal);
+
+            PlayWithTower(TowerKind.Laser, 1f);
+            Assert.That(_director.Counter, Is.Null);
+            PlayWithTower(TowerKind.Laser, 1f);
+            Assert.That(_director.Counter, Is.Null);
+            PlayWithTower(TowerKind.Laser, 1f);
+            Assert.That(_director.Counter, Is.EqualTo(EnemyKind.Shield));
+            Assert.That(_director.Factor, Is.EqualTo(1f), "k після хвилі 3 ще не змінюється");
+        }
+
+        [Test]
+        public void Counter_LastsOneWave()
+        {
+            PlayWithTower(TowerKind.Laser, 0.9f);
+            PlayWithTower(TowerKind.Laser, 0.5f);
+
+            Assert.That(_director.Counter, Is.Null);
+        }
+
+        [Test]
+        public void NoDamage_NoCounter()
+        {
+            Play(margin: 0f, lost: 5);
+
+            Assert.That(_director.Counter, Is.Null);
+        }
+
         [Test]
         public void WrongWave_Throws() =>
             Assert.Throws<InvalidOperationException>(() => _director.Consider(new WaveReport { Wave = 9, MaxLives = 20 }));
@@ -179,6 +224,14 @@ namespace Rii.Tests
 
         private void Play(float margin, int lost = 0, int livesLeft = 20) =>
             _director.Consider(Report(_director, margin, lost, livesLeft));
+
+        private void PlayWithTower(TowerKind tower, float share)
+        {
+            var report = Report(_director, 1f, 0, 20);
+            report.MainTower = tower;
+            report.MainTowerShare = share;
+            _director.Consider(report);
+        }
 
         private static WaveReport Report(Director director, float margin, int lost, int livesLeft) => new WaveReport
         {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Rii.Waves;
 
 namespace Rii.Adaptation
@@ -21,6 +22,40 @@ namespace Rii.Adaptation
         public float Max { get; }
     }
 
+    /// <summary>Контрпік: коли Рій відповідає на одну вежу й чим саме. Значення за замовчуванням — з GDD.</summary>
+    public sealed class CounterRules
+    {
+        private static readonly Dictionary<TowerKind, EnemyKind> GddAnswers = new Dictionary<TowerKind, EnemyKind>
+        {
+            [TowerKind.Laser] = EnemyKind.Shield,
+            [TowerKind.Impulse] = EnemyKind.Jumper,
+        };
+
+        private readonly IReadOnlyDictionary<TowerKind, EnemyKind> _answers;
+
+        /// <param name="answers">Хто стійкий до вежі; null — пари з GDD.</param>
+        public CounterRules(IReadOnlyDictionary<TowerKind, EnemyKind> answers = null, int damagePercent = 60, int budgetPercent = 30)
+        {
+            if (damagePercent < 0 || damagePercent > 100)
+                throw new ArgumentOutOfRangeException(nameof(damagePercent), damagePercent, "Відсоток має бути від 0 до 100");
+            if (budgetPercent < 0 || budgetPercent > 100)
+                throw new ArgumentOutOfRangeException(nameof(budgetPercent), budgetPercent, "Відсоток має бути від 0 до 100");
+
+            _answers = answers ?? GddAnswers;
+            DamagePercent = damagePercent;
+            BudgetPercent = budgetPercent;
+        }
+
+        /// <summary>Вежа має завдати більше за цей відсоток шкоди хвилі.</summary>
+        public int DamagePercent { get; }
+
+        /// <summary>Яку частину бюджету Рій витрачає на стійких ворогів, %.</summary>
+        public int BudgetPercent { get; }
+
+        /// <summary>Ворог проти цієї вежі або null, якщо відповіді на неї немає.</summary>
+        public EnemyKind? AnswerTo(TowerKind tower) => _answers.TryGetValue(tower, out var enemy) ? enemy : (EnemyKind?)null;
+    }
+
     /// <summary>Числа Директора (GDD: «Директор: адаптивна складність»). Значення за замовчуванням — з GDD.</summary>
     public sealed class DirectorRules
     {
@@ -35,7 +70,8 @@ namespace Rii.Adaptation
 
         public DirectorRules(FactorRange easy, FactorRange normal, FactorRange hard,
             int learningWaves = 3, float dominatingMargin = 1.5f, float raise = 1.1f, int rewardBonusPercent = 10,
-            int strugglingLives = 3, float lower = 0.9f, int mercyPercent = 25, int moodPercent = 5)
+            int strugglingLives = 3, float lower = 0.9f, int mercyPercent = 25, int moodPercent = 5,
+            CounterRules counter = null)
         {
             if (learningWaves < 0)
                 throw new ArgumentOutOfRangeException(nameof(learningWaves), learningWaves, "Кількість хвиль не може бути від'ємною");
@@ -65,9 +101,13 @@ namespace Rii.Adaptation
             Lower = lower;
             MercyPercent = mercyPercent;
             MoodPercent = moodPercent;
+            Counter = counter ?? new CounterRules();
         }
 
-        /// <summary>Скільки перших хвиль Директор лише збирає дані.</summary>
+        /// <summary>
+        /// Скільки перших хвиль Директор лише збирає дані: k після них не змінюється,
+        /// а перша відповідь на вежі настає одразу після останньої з них.
+        /// </summary>
         public int LearningWaves { get; }
 
         /// <summary>Запас оборони M, з якого гравець домінує.</summary>
@@ -90,6 +130,8 @@ namespace Rii.Adaptation
 
         /// <summary>На скільки відсотків k має відійти від стартового, щоб змінився стан Рою.</summary>
         public int MoodPercent { get; }
+
+        public CounterRules Counter { get; }
 
         public FactorRange RangeFor(Difficulty difficulty)
         {
