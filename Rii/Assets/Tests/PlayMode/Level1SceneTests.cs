@@ -3,6 +3,7 @@ using System.IO;
 using NUnit.Framework;
 using Rii.Game;
 using Rii.Game.Grid;
+using Rii.Game.Visual;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -68,6 +69,72 @@ namespace Rii.Tests.PlayMode
         }
 
         [Test]
+        public void T1_PlaceTower_SpendsGoldAndRouteGoesAround()
+        {
+            var cell = new Vector2Int(6, 4);
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(300));
+
+            Assert.That(_session.TowerBuilder.TryPlace(cell), Is.True);
+
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
+            Assert.That(_session.Grid.IsBlocked(cell), Is.True);
+            Assert.That(_session.TowerBuilder.TowerCount, Is.EqualTo(1));
+            Assert.That(_session.Route, Is.Not.Null);
+            Assert.That(_session.Route, Has.No.Member(cell));
+        }
+
+        [Test]
+        public void T1_ClosingEntrance_IsRefusedAndGoldKept()
+        {
+            var builder = _session.TowerBuilder;
+            Assert.That(builder.TryPlace(new Vector2Int(1, 4)), Is.True);
+            Assert.That(builder.TryPlace(new Vector2Int(0, 3)), Is.True);
+
+            var last = new Vector2Int(0, 5);
+            Assert.That(builder.CanPlace(last), Is.False);
+            Assert.That(builder.TryPlace(last), Is.False);
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(100));
+            Assert.That(_session.Grid.IsBlocked(last), Is.False);
+
+            _session.Highlighter.ShowAt(last);
+            Assert.That(_session.Highlighter.CurrentColor, Is.EqualTo(Palette.Denied));
+        }
+
+        [Test]
+        public void T1_NoGold_EveryCellDenied()
+        {
+            _session.Wallet.TrySpend(_session.Wallet.Gold);
+
+            var free = new Vector2Int(5, 5);
+            Assert.That(_session.TowerBuilder.CanPlace(free), Is.False);
+            Assert.That(_session.TowerBuilder.TryPlace(free), Is.False);
+
+            _session.Highlighter.ShowAt(free);
+            Assert.That(_session.Highlighter.CurrentColor, Is.EqualTo(Palette.Denied));
+
+            _session.Wallet.Add(100);
+            _session.Highlighter.ShowAt(free);
+            Assert.That(_session.Highlighter.CurrentColor, Is.EqualTo(Palette.Allowed));
+        }
+
+        [Test]
+        public void TowerPlaced_IsRaisedWithCellAndKind()
+        {
+            Vector2Int? placedCell = null;
+            TowerKind? placedKind = null;
+            _session.Events.TowerPlaced += (cell, kind) =>
+            {
+                placedCell = cell;
+                placedKind = kind;
+            };
+
+            _session.TowerBuilder.TryPlace(new Vector2Int(3, 2));
+
+            Assert.That(placedCell, Is.EqualTo(new Vector2Int(3, 2)));
+            Assert.That(placedKind, Is.EqualTo(TowerKind.Laser));
+        }
+
+        [Test]
         public void Scene_HasCellHighlighter()
         {
             Assert.That(Object.FindFirstObjectByType<CellHighlighter>(), Is.Not.Null);
@@ -99,13 +166,16 @@ namespace Rii.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Snapshot_WithWall_SavedToLogs()
+        public IEnumerator Snapshot_WithTowers_SavedToLogs()
         {
+            _session.Wallet.Add(500);
             for (var y = 0; y <= 7; y++)
-                _session.Grid.SetBlocked(new Vector2Int(7, y), true);
-            _session.RefreshRoute();
+                _session.TowerBuilder.TryPlace(new Vector2Int(7, y));
+            _session.Highlighter.ShowAt(new Vector2Int(7, 8));
 
-            yield return SaveSnapshot("level1-wall.png");
+            // Рамку не перемальовує Update: курсора в тестах немає.
+            _session.Highlighter.enabled = false;
+            yield return SaveSnapshot("level1-towers.png");
         }
 
         private IEnumerator SaveSnapshot(string fileName)

@@ -1,3 +1,4 @@
+using System;
 using Rii.Game.Visual;
 using Rii.Grid;
 using UnityEngine;
@@ -5,7 +6,10 @@ using UnityEngine.InputSystem;
 
 namespace Rii.Game.Grid
 {
-    /// <summary>Підсвічує клітинку поля під курсором миші.</summary>
+    /// <summary>
+    /// Підсвічує клітинку поля під курсором миші. Якщо задано <see cref="CanAct"/>,
+    /// рамка зелена там, де дія можлива, і червона там, де ні.
+    /// </summary>
     public sealed class CellHighlighter : MonoBehaviour
     {
         private GridMap _grid;
@@ -14,6 +18,11 @@ namespace Rii.Game.Grid
 
         /// <summary>Клітинка під курсором або null, якщо курсор поза полем.</summary>
         public Vector2Int? HoveredCell { get; private set; }
+
+        /// <summary>Чи можна діяти на клітинці; null — рамка нейтральна.</summary>
+        public Func<Vector2Int, bool> CanAct { get; set; }
+
+        public Color CurrentColor => _marker.color;
 
         public void Init(GridMap grid, Camera camera, ShapeFactory shapes)
         {
@@ -33,8 +42,12 @@ namespace Rii.Game.Grid
                 return;
             }
 
-            Vector2 world = _camera.ScreenToWorldPoint(mouse.position.ReadValue());
-            var cell = CellMath.CellAt(world);
+            ShowAt(CellMath.CellAt(_camera.ScreenToWorldPoint(mouse.position.ReadValue())));
+        }
+
+        /// <summary>Показує рамку на клітинці; поза полем ховає її.</summary>
+        public void ShowAt(Vector2Int cell)
+        {
             if (!_grid.IsInside(cell))
             {
                 Hide();
@@ -43,6 +56,7 @@ namespace Rii.Game.Grid
 
             HoveredCell = cell;
             _marker.transform.localPosition = CellMath.CellCenter(cell);
+            _marker.color = CanAct == null ? Palette.Hover : CanAct(cell) ? Palette.Allowed : Palette.Denied;
             _marker.enabled = true;
         }
 
