@@ -82,7 +82,7 @@ Scripts/Game/
   Input/LevelInput.cs             гарячі клавіші рівня
   UI/UiTheme.cs, UiFactory.cs     стиль і збирання елементів
   UI/Hud.cs, ShopPanel.cs, HintBar.cs, PauseMenu.cs, SettingsPanel.cs, ResultScreen.cs
-  UI/MainMenu.cs, LevelSelect.cs, CreditsPanel.cs
+  UI/Menu/                        MainMenu, LevelSelectPanel, AuthorsPanel та їхні частини
   Debugging/DebugKeys.cs          лише в редакторі, замінює DebugHud
 Scripts/Editor/UiAssetsBuilder.cs шрифтові ассети TMP і UiTheme
 Scenes/MainMenu.unity
