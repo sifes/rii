@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Rii.Game",
-        "Rii.Logic"
+        "Rii.Logic",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

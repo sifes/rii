@@ -1,20 +1,17 @@
+using Rii.Game.UI;
 using Rii.Grid;
 using UnityEngine;
 
 namespace Rii.Game.Grid
 {
     /// <summary>
-    /// Тримає все поле в кадрі за будь-якого співвідношення сторін вікна
-    /// й лишає поля під HUD: зверху — смуга статусу, знизу — магазин веж.
+    /// Тримає все поле між панелями інтерфейсу за будь-якого співвідношення сторін вікна.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CameraFitter : MonoBehaviour
     {
-        // Поля навколо сітки, у клітинках. Остаточно їх задасть макет HUD на етапі 2.
-        private const float MarginLeft = 1f;
-        private const float MarginRight = 1f;
-        private const float MarginTop = 1.5f;
-        private const float MarginBottom = 2f;
+        // Проміжок між полем і панелями, у пікселях макета.
+        private const float Gap = 2f;
 
         private Camera _camera;
         private GridMap _grid;
@@ -35,17 +32,28 @@ namespace Rii.Game.Grid
 
         private void Fit()
         {
-            var viewWidth = _grid.Width + MarginLeft + MarginRight;
-            var viewHeight = _grid.Height + MarginTop + MarginBottom;
+            // Вікно в пікселях макета: одна сторона збігається з макетом, друга не менша за неї.
+            var aspect = _camera.aspect;
+            var scale = HudLayout.ScaleFor(aspect, 1f);
+            var width = aspect / scale;
+            var height = 1f / scale;
+
+            var freeWidth = width - HudLayout.SidePanel - 2f * Gap;
+            var freeHeight = height - HudLayout.TopBar - HudLayout.BottomBar - 2f * Gap;
+            var cellSize = Mathf.Min(freeWidth / _grid.Width, freeHeight / _grid.Height);
 
             _camera.orthographic = true;
-            _camera.orthographicSize = Mathf.Max(viewHeight * 0.5f, viewWidth * 0.5f / _camera.aspect);
+            _camera.orthographicSize = height * 0.5f / cellSize;
 
-            var centerX = (_grid.Width - 1) * 0.5f + (MarginRight - MarginLeft) * 0.5f;
-            var centerY = (_grid.Height - 1) * 0.5f + (MarginTop - MarginBottom) * 0.5f;
-            transform.position = new Vector3(centerX, centerY, transform.position.z);
+            // Панелі праворуч і знизу більші, тож середина поля лежить лівіше й вище середини вікна.
+            var fieldX = -HudLayout.SidePanel * 0.5f / cellSize;
+            var fieldY = (HudLayout.BottomBar - HudLayout.TopBar) * 0.5f / cellSize;
+            transform.position = new Vector3(
+                (_grid.Width - 1) * 0.5f - fieldX,
+                (_grid.Height - 1) * 0.5f - fieldY,
+                transform.position.z);
 
-            _fittedAspect = _camera.aspect;
+            _fittedAspect = aspect;
         }
     }
 }

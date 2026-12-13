@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Rii.Game.Config;
 using Rii.Game.Grid;
 using Rii.Game.Towers;
+using Rii.Session;
 using Rii.Waves;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,7 +11,8 @@ namespace Rii.Game.Input
 {
     /// <summary>
     /// Миша й гарячі клавіші рівня (GDD: «Керування»): 1–4 вибирають вежу, ЛКМ ставить,
-    /// ПКМ знімає вибір, Пробіл починає хвилю раніше.
+    /// ПКМ знімає вибір, Пробіл починає хвилю раніше, F вмикає ×2.
+    /// Клік по інтерфейсу до поля не доходить: під ним CellHighlighter не дає клітинки.
     /// </summary>
     // Після CellHighlighter, щоб клік діяв на клітинку під курсором у цьому ж кадрі.
     [DefaultExecutionOrder(100)]
@@ -22,14 +24,17 @@ namespace Rii.Game.Input
         private TowerBuilder _builder;
         private CellHighlighter _highlighter;
         private WaveCycle _waves;
+        private GameSpeed _speed;
 
         /// <param name="shop">Вежі в порядку клавіш 1–4.</param>
-        public void Init(IReadOnlyList<TowerConfig> shop, TowerBuilder builder, CellHighlighter highlighter, WaveCycle waves)
+        public void Init(IReadOnlyList<TowerConfig> shop, TowerBuilder builder, CellHighlighter highlighter,
+            WaveCycle waves, GameSpeed speed)
         {
             _shop = shop;
             _builder = builder;
             _highlighter = highlighter;
             _waves = waves;
+            _speed = speed;
         }
 
         private void Update()
@@ -53,6 +58,8 @@ namespace Rii.Game.Input
 
             if (keyboard.spaceKey.wasPressedThisFrame)
                 _waves.StartWaveNow();
+            if (keyboard.fKey.wasPressedThisFrame)
+                _speed.ToggleFast();
         }
 
         private void ReadMouse(Mouse mouse)

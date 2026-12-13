@@ -252,6 +252,19 @@ namespace Rii.Tests
         }
 
         [Test]
+        public void EnemiesLeft_CountsThoseNotYetSpawned()
+        {
+            _cycle.StartWaveNow();
+            Assert.That(_cycle.EnemiesLeft, Is.EqualTo(10));
+
+            _cycle.Tick(0.8f);
+            Assert.That(_cycle.EnemiesLeft, Is.EqualTo(10), "Вихід на поле нічого не зменшує");
+
+            Resolve(2);
+            Assert.That(_cycle.EnemiesLeft, Is.EqualTo(8));
+        }
+
+        [Test]
         public void ResolvedMoreThanSpawned_Throws()
         {
             _cycle.StartWaveNow();

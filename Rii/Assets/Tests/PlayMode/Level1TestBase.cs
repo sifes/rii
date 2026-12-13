@@ -27,6 +27,7 @@ namespace Rii.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator LoadScene()
         {
+            BeforeLoad();
             yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
             yield return null;
 
@@ -35,6 +36,11 @@ namespace Rii.Tests.PlayMode
 
             if (InitialTower is { } kind)
                 SelectTower(kind);
+        }
+
+        /// <summary>Готує оточення, яке сцена має застати вже готовим.</summary>
+        protected virtual void BeforeLoad()
+        {
         }
 
         protected void SelectTower(TowerKind kind) =>
