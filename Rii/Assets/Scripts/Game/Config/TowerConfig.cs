@@ -16,6 +16,9 @@ namespace Rii.Game.Config
         [SerializeField, Min(0.01f)] private float shotsPerSecond = 2f;
         [SerializeField, Min(0)] private float range = 3f;
 
+        [Header("Вигляд")]
+        [SerializeField] private Sprite sprite;
+
         public TowerKind Kind => kind;
         public int Cost => cost;
         public float Damage => damage;
@@ -23,5 +26,8 @@ namespace Rii.Game.Config
 
         /// <summary>Дальність у клітинках від центру вежі.</summary>
         public float Range => range;
+
+        /// <summary>Фінальний спрайт; null — тимчасова фігура з коду.</summary>
+        public Sprite Sprite => sprite;
     }
 }

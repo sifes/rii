@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Rii.Economy;
 using Rii.Game.Config;
 using Rii.Game.Debugging;
+using Rii.Game.Enemies;
 using Rii.Game.Grid;
 using Rii.Game.Navigation;
 using Rii.Game.Towers;
@@ -21,18 +22,22 @@ namespace Rii.Game
     {
         [SerializeField] private LevelConfig level;
         [SerializeField] private TowerConfig laser;
+        [SerializeField] private EnemyConfig bit;
 
         private ShapeFactory _shapes;
 
         public LevelConfig Level => level;
         public GridMap Grid { get; private set; }
         public Wallet Wallet { get; private set; }
+        public CoreLives Lives { get; private set; }
         public GameEvents Events { get; private set; }
 
         public GridView GridView { get; private set; }
         public CellHighlighter Highlighter { get; private set; }
         public RoutePreview RoutePreview { get; private set; }
         public TowerBuilder TowerBuilder { get; private set; }
+        public EnemyRegistry Enemies { get; private set; }
+        public EnemySpawner Spawner { get; private set; }
 
         /// <summary>Прогнозований маршрут від входу до Ядра або null, якщо прохід закрито.</summary>
         public IReadOnlyList<Vector2Int> Route { get; private set; }
@@ -44,11 +49,14 @@ namespace Rii.Game
             RoutePreview.Show(Route);
         }
 
+        /// <summary>Випускає одного Біта для перевірки, поки немає хвиль.</summary>
+        public Enemy SpawnTestBit() => Spawner.Spawn(bit);
+
         private void Awake()
         {
-            if (level == null || laser == null)
+            if (level == null || laser == null || bit == null)
             {
-                Debug.LogError("GameSession: не задано LevelConfig або TowerConfig. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
+                Debug.LogError("GameSession: не задано LevelConfig, TowerConfig або EnemyConfig. Зберіть сцену через меню Rii → Зібрати сцену прототипу.", this);
                 enabled = false;
                 return;
             }
@@ -63,6 +71,7 @@ namespace Rii.Game
 
             Grid = new GridMap(level.Width, level.Height, level.Entrance, level.Core);
             Wallet = new Wallet(level.StartGold);
+            Lives = new CoreLives(level.CoreLives);
             Events = new GameEvents();
             _shapes = new ShapeFactory();
 
@@ -78,7 +87,12 @@ namespace Rii.Game
             TowerBuilder = CreateChild<TowerBuilder>("Towers");
             TowerBuilder.Init(Grid, Wallet, Events, _shapes, Highlighter, laser);
 
-            CreateChild<DebugHud>("DebugHud").Init(Wallet);
+            Enemies = new EnemyRegistry();
+            Spawner = CreateChild<EnemySpawner>("Enemies");
+            Spawner.Init(Grid, Lives, Enemies, _shapes);
+            TowerBuilder.SetEnemyCellsSource(Enemies.OccupiedCells);
+
+            CreateChild<DebugHud>("DebugHud").Init(Wallet, Lives, () => SpawnTestBit());
 
             Events.TowerPlaced += OnTowerPlaced;
             RefreshRoute();
@@ -96,7 +110,11 @@ namespace Rii.Game
             _shapes?.Dispose();
         }
 
-        private void OnTowerPlaced(Vector2Int cell, TowerKind kind) => RefreshRoute();
+        private void OnTowerPlaced(Vector2Int cell, TowerKind kind)
+        {
+            RefreshRoute();
+            Enemies.RerouteAll(Grid);
+        }
 
         private T CreateChild<T>(string childName) where T : Component
         {

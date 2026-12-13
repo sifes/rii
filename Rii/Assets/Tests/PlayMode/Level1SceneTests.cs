@@ -1,34 +1,14 @@
 using System.Collections;
-using System.IO;
 using NUnit.Framework;
-using Rii.Game;
 using Rii.Game.Grid;
 using Rii.Game.Visual;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Rii.Tests.PlayMode
 {
-    public sealed class Level1SceneTests
+    public sealed class Level1SceneTests : Level1TestBase
     {
-        private const string SceneName = "Level1_Gateway";
-        private const int SnapshotWidth = 1280;
-        private const int SnapshotHeight = 720;
-
-        private GameSession _session;
-        private Camera _camera;
-
-        [UnitySetUp]
-        public IEnumerator LoadScene()
-        {
-            yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
-            yield return null;
-
-            _session = Object.FindFirstObjectByType<GameSession>();
-            _camera = Camera.main;
-        }
-
         [Test]
         public void Scene_HasSessionWithGrid()
         {
@@ -176,32 +156,6 @@ namespace Rii.Tests.PlayMode
             // Рамку не перемальовує Update: курсора в тестах немає.
             _session.Highlighter.enabled = false;
             yield return SaveSnapshot("level1-towers.png");
-        }
-
-        private IEnumerator SaveSnapshot(string fileName)
-        {
-            var target = new RenderTexture(SnapshotWidth, SnapshotHeight, 24);
-            _camera.targetTexture = target;
-            yield return null;
-            yield return null;
-
-            _camera.Render();
-            var previous = RenderTexture.active;
-            RenderTexture.active = target;
-            var image = new Texture2D(SnapshotWidth, SnapshotHeight, TextureFormat.RGB24, false);
-            image.ReadPixels(new Rect(0, 0, SnapshotWidth, SnapshotHeight), 0, 0);
-            image.Apply();
-            RenderTexture.active = previous;
-            _camera.targetTexture = null;
-
-            var folder = Path.Combine(Application.dataPath, "..", "Logs", "snapshots");
-            Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, fileName);
-            File.WriteAllBytes(path, image.EncodeToPNG());
-
-            Object.Destroy(image);
-            Object.Destroy(target);
-            Assert.That(File.Exists(path), Is.True);
         }
 
         private void AssertInView(Vector3 world, Vector2Int size)
