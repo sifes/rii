@@ -19,18 +19,18 @@ namespace Rii.Tests.PlayMode
         {
             var miner = PlaceMiner();
             Assert.That(_session.Waves.Phase, Is.EqualTo(WavePhase.Build));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(150));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
 
             miner.Tick(4.9f);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(150));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
             Assert.That(miner.IsCoinVisible, Is.False);
 
             miner.Tick(0.1f);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(165));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(215));
             Assert.That(miner.IsCoinVisible, Is.True);
 
             miner.Tick(5f);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(180));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(230));
         }
 
         [UnityTest]
@@ -41,11 +41,11 @@ namespace Rii.Tests.PlayMode
             try
             {
                 yield return new WaitForSeconds(6f);
-                Assert.That(_session.Wallet.Gold, Is.EqualTo(165), "Майнер мав працювати сам");
+                Assert.That(_session.Wallet.Gold, Is.EqualTo(215), "Майнер мав працювати сам");
 
                 _session.Lives.Lose(20);
                 yield return new WaitForSeconds(12f);
-                Assert.That(_session.Wallet.Gold, Is.EqualTo(165));
+                Assert.That(_session.Wallet.Gold, Is.EqualTo(215));
             }
             finally
             {

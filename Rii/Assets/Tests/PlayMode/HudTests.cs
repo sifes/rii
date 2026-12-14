@@ -19,7 +19,7 @@ namespace Rii.Tests.PlayMode
         [Test]
         public void ShowsGoldLivesWaveTimer()
         {
-            Assert.That(Hud.GoldText, Is.EqualTo("300"));
+            Assert.That(Hud.GoldText, Is.EqualTo("350"));
             Assert.That(Hud.LivesText, Is.EqualTo("20"));
             Assert.That(Hud.WaveText, Is.EqualTo("1 / 15"));
             Assert.That(Hud.PhaseText, Is.EqualTo("Підготовка"));
@@ -34,7 +34,7 @@ namespace Rii.Tests.PlayMode
             _session.Waves.Tick(7.5f);
             yield return null;
 
-            Assert.That(Hud.GoldText, Is.EqualTo("345"));
+            Assert.That(Hud.GoldText, Is.EqualTo("395"));
             Assert.That(Hud.LivesText, Is.EqualTo("17"));
             Assert.That(Hud.CounterText, Is.EqualTo("0:13"));
         }
@@ -82,6 +82,7 @@ namespace Rii.Tests.PlayMode
         public IEnumerator Cards_GreyOut_WhenNotEnoughGold()
         {
             Assert.That(Hud.Shop.Cards.All(card => card.IsAffordable), Is.True);
+            _session.Wallet.TrySpend(50);
 
             yield return Press(_keyboard.digit4Key);
             yield return ClickCell(Cell);

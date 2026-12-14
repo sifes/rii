@@ -32,7 +32,7 @@ namespace Rii.Game.Config
         [SerializeField, Min(0)] private float groupInterval;
 
         [Header("Навігація")]
-        [SerializeField, Min(0)] private float dangerWeight = 1f;
+        [SerializeField, Min(0)] private float dangerWeight = 0.5f;
 
         [Header("Вигляд")]
         [SerializeField, Range(0.1f, 1)] private float visualSize = 0.45f;
@@ -92,11 +92,11 @@ namespace Rii.Game.Config
                 case EnemyKind.Shield:
                     config.SetBase("Щит", health: 90f, speed: 1.5f, reward: 12, budgetCost: 30, dangerWeight: 0.3f);
                     config.resistTo = TowerKind.Laser;
-                    config.resistance = 0.5f;
+                    config.resistance = 0.7f;
                     config.visualSize = 0.6f;
                     break;
                 case EnemyKind.Swarm:
-                    config.SetBase("Рійок", health: 8f, speed: 2.5f, reward: 2, budgetCost: 24, dangerWeight: 1f);
+                    config.SetBase("Рійок", health: 8f, speed: 2.5f, reward: 2, budgetCost: 24, dangerWeight: 0.5f);
                     config.groupSize = 8;
                     config.groupInterval = 0.15f;
                     config.visualSize = 0.3f;

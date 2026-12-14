@@ -37,7 +37,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(Panel.SellButton.Price, Is.EqualTo("+70"));
             yield return Click(Panel.SellButton);
 
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(270));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(320));
             Assert.That(_session.Grid.IsBlocked(Cell), Is.False);
             Assert.That(_session.Route, Does.Contain(Cell));
             Assert.That(_session.TowerBuilder.Towers, Is.Empty);
@@ -63,7 +63,7 @@ namespace Rii.Tests.PlayMode
 
             yield return Click(Panel.UpgradeButton);
 
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(125));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(175));
             Assert.That(Panel.LevelText, Is.EqualTo("рівень 2 з 3"));
             Assert.That(Panel.StatText, Is.EqualTo("Шкода 14 → 18"));
             Assert.That(Panel.SellButton.Price, Is.EqualTo("+122"));
@@ -101,7 +101,7 @@ namespace Rii.Tests.PlayMode
             yield return Press(_keyboard.uKey);
             yield return Press(_keyboard.sKey);
 
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(250));
             Assert.That(_session.TowerBuilder.Towers, Has.Count.EqualTo(1));
         }
 
@@ -112,7 +112,7 @@ namespace Rii.Tests.PlayMode
             yield return ClickCell(Cell);
             Assert.That(Panel.UpgradeButton.Style, Is.EqualTo(ButtonStyle.Primary));
 
-            _session.Wallet.TrySpend(126);
+            _session.Wallet.TrySpend(176);
             Assert.That(Panel.UpgradeButton.Style, Is.EqualTo(ButtonStyle.Disabled));
             yield return Press(_keyboard.uKey);
             Assert.That(_session.Wallet.Gold, Is.EqualTo(74));

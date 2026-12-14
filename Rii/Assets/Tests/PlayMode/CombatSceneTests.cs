@@ -38,7 +38,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(_hits.All(hit => hit.Source == TowerKind.Laser), Is.True);
             Assert.That(_hits.All(hit => hit.Cell.y == 4), Is.True);
             Assert.That(_log, Is.EqualTo(new[] { "damage", "damage", "damage", "kill" }));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 - 100 + 5));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(350 - 100 + 5));
             Assert.That(_session.Lives.Current, Is.EqualTo(20));
         }
 
@@ -46,7 +46,7 @@ namespace Rii.Tests.PlayMode
         public void FourLasersSameFrame_OneKillAndOneReward()
         {
             Record();
-            _session.Wallet.Add(100);
+            _session.Wallet.Add(50);
             PlaceLaser(1, 3);
             PlaceLaser(1, 5);
             PlaceLaser(2, 3);
@@ -74,7 +74,7 @@ namespace Rii.Tests.PlayMode
 
             Assert.That(_log, Is.EqualTo(new[] { "damage", "kill" }));
             Assert.That(_hits[0].Amount, Is.EqualTo(30f));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(305));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(355));
             Assert.That(_session.Lives.Current, Is.EqualTo(20));
         }
 
@@ -146,7 +146,7 @@ namespace Rii.Tests.PlayMode
             yield return new WaitForSeconds(2.5f);
 
             Assert.That(bit == null, Is.True, "Об'єкт ворога має зникнути зі сцени");
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(205));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(255));
         }
 
         [UnityTest]

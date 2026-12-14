@@ -53,7 +53,7 @@ namespace Rii.Tests.PlayMode
                 Assert.That(_session.TowerBuilder.Check(cell), Is.EqualTo(PlacementResult.EnemyOnCell));
                 Assert.That(_session.TowerBuilder.TryPlace(cell), Is.False);
             }
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(350));
         }
 
         [Test]

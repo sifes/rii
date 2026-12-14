@@ -13,7 +13,7 @@ namespace Rii.Tests
 
         // Назва, шкода, постріли за секунду, дальність, ціна — таблиця «Вежі» GDD.
         [TestCase(TowerKind.Laser, "Лазер", 10f, 2f, 3f, 100)]
-        [TestCase(TowerKind.Impulse, "Імпульс", 8f, 0.5f, 2.5f, 150)]
+        [TestCase(TowerKind.Impulse, "Імпульс", 30f, 0.5f, 2.5f, 150)]
         [TestCase(TowerKind.Lag, "Лаг", 0f, 0.5f, 2.5f, 120)]
         [TestCase(TowerKind.Miner, "Майнер", 0f, 0f, 0f, 150)]
         public void CreateDefault_MatchesGdd(TowerKind kind, string name, float damage, float rate, float range, int cost)
@@ -54,7 +54,7 @@ namespace Rii.Tests
 
         // GDD: «рівень 2 дає +40% до головного параметра, рівень 3 — ще +40%».
         [TestCase(TowerKind.Laser, 10f, 14f, 18f)]
-        [TestCase(TowerKind.Impulse, 8f, 11.2f, 14.4f)]
+        [TestCase(TowerKind.Impulse, 30f, 42f, 54f)]
         [TestCase(TowerKind.Lag, 0f, 0f, 0f)]
         public void At_DamageGrowsBy40PercentOfBase(TowerKind kind, float first, float second, float third)
         {

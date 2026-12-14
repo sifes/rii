@@ -16,5 +16,7 @@ MonoBehaviour:
   height: 9
   entrance: {x: 0, y: 4}
   core: {x: 15, y: 4}
-  startGold: 300
+  startGoldEasy: 500
+  startGoldNormal: 350
+  startGoldHard: 300
   coreLives: 20

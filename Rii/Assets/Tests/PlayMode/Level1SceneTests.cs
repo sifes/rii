@@ -52,11 +52,11 @@ namespace Rii.Tests.PlayMode
         public void T1_PlaceTower_SpendsGoldAndRouteGoesAround()
         {
             var cell = new Vector2Int(6, 4);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(350));
 
             Assert.That(_session.TowerBuilder.TryPlace(cell), Is.True);
 
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(250));
             Assert.That(_session.Grid.IsBlocked(cell), Is.True);
             Assert.That(_session.TowerBuilder.Towers, Has.Count.EqualTo(1));
             Assert.That(_session.Route, Is.Not.Null);
@@ -73,7 +73,7 @@ namespace Rii.Tests.PlayMode
             var last = new Vector2Int(0, 5);
             Assert.That(builder.CanPlace(last), Is.False);
             Assert.That(builder.TryPlace(last), Is.False);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(100));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(150));
             Assert.That(_session.Grid.IsBlocked(last), Is.False);
 
             _session.Highlighter.ShowAt(last);

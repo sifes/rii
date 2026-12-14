@@ -97,7 +97,7 @@ namespace Rii.Game.Config
                 case TowerKind.Laser:
                     break;
                 case TowerKind.Impulse:
-                    config.SetBase("Імпульс", "Вибух по групі", cost: 150, damage: 8f, shotsPerSecond: 0.5f, range: 2.5f);
+                    config.SetBase("Імпульс", "Вибух по групі", cost: 150, damage: 30f, shotsPerSecond: 0.5f, range: 2.5f);
                     config.blastRadius = 1.5f;
                     break;
                 case TowerKind.Lag:

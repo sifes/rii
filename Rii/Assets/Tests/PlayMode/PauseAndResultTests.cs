@@ -127,7 +127,7 @@ namespace Rii.Tests.PlayMode
 
             var fresh = Object.FindFirstObjectByType<GameSession>();
             Assert.That(fresh, Is.Not.SameAs(_session));
-            Assert.That(fresh.Wallet.Gold, Is.EqualTo(300));
+            Assert.That(fresh.Wallet.Gold, Is.EqualTo(350));
             Assert.That(fresh.Speed.IsPaused, Is.False);
             Assert.That(Time.timeScale, Is.EqualTo(1f));
         }
