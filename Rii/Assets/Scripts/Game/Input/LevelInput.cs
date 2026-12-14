@@ -12,7 +12,8 @@ namespace Rii.Game.Input
 {
     /// <summary>
     /// Миша й гарячі клавіші рівня (GDD: «Керування»): 1–4 вибирають вежу, ЛКМ ставить,
-    /// ПКМ знімає вибір, Пробіл починає хвилю раніше, F вмикає ×2, Esc діє за <see cref="EscapeRule"/>.
+    /// ЛКМ на вежу відкриває її панель,
+    /// U покращує, S продає, ПКМ знімає вибір, Пробіл починає хвилю раніше, F вмикає ×2, Esc діє за <see cref="EscapeRule"/>.
     /// На паузі й після кінця рівня працює лише Esc.
     /// Клік по інтерфейсу до поля не доходить: під ним CellHighlighter не дає клітинки.
     /// </summary>
@@ -24,17 +25,19 @@ namespace Rii.Game.Input
 
         private IReadOnlyList<TowerConfig> _shop;
         private TowerBuilder _builder;
+        private TowerInspector _inspector;
         private CellHighlighter _highlighter;
         private WaveCycle _waves;
         private GameSpeed _speed;
         private Action _onEscape;
 
         /// <param name="shop">Вежі в порядку клавіш 1–4.</param>
-        public void Init(IReadOnlyList<TowerConfig> shop, TowerBuilder builder, CellHighlighter highlighter,
+        public void Init(IReadOnlyList<TowerConfig> shop, TowerBuilder builder, TowerInspector inspector, CellHighlighter highlighter,
             WaveCycle waves, GameSpeed speed, Action onEscape)
         {
             _shop = shop;
             _builder = builder;
+            _inspector = inspector;
             _highlighter = highlighter;
             _waves = waves;
             _speed = speed;
@@ -71,14 +74,26 @@ namespace Rii.Game.Input
                 _waves.StartWaveNow();
             if (keyboard.fKey.wasPressedThisFrame)
                 _speed.ToggleFast();
+            if (keyboard.uKey.wasPressedThisFrame)
+                _inspector.TryUpgrade();
+            if (keyboard.sKey.wasPressedThisFrame)
+                _inspector.TrySell();
         }
 
         private void ReadMouse(Mouse mouse)
         {
             if (mouse.rightButton.wasPressedThisFrame)
+            {
                 _builder.Deselect();
+                _inspector.Close();
+            }
             else if (mouse.leftButton.wasPressedThisFrame && _highlighter.HoveredCell is { } cell)
+            {
+                if (_inspector.Inspect(cell))
+                    return;
+                _inspector.Close();
                 _builder.TryPlace(cell);
+            }
         }
     }
 }

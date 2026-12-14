@@ -40,6 +40,11 @@ namespace Rii
         /// <summary>У GDD — OnTowerPlaced.</summary>
         public event Action<Vector2Int, TowerKind> TowerPlaced;
 
+        public event Action<Vector2Int, TowerKind> TowerUpgraded;
+
+        /// <summary>Вежу продано: клітинка вже вільна.</summary>
+        public event Action<Vector2Int, TowerKind> TowerSold;
+
         /// <summary>У GDD — OnEnemyDamaged.</summary>
         public event Action<EnemyDamage> EnemyDamaged;
 
@@ -50,6 +55,8 @@ namespace Rii
         public event Action<Vector2Int> EnemyKilled;
 
         public void RaiseTowerPlaced(Vector2Int cell, TowerKind kind) => TowerPlaced?.Invoke(cell, kind);
+        public void RaiseTowerUpgraded(Vector2Int cell, TowerKind kind) => TowerUpgraded?.Invoke(cell, kind);
+        public void RaiseTowerSold(Vector2Int cell, TowerKind kind) => TowerSold?.Invoke(cell, kind);
         public void RaiseEnemyDamaged(EnemyDamage damage) => EnemyDamaged?.Invoke(damage);
         public void RaiseEnemyKilled(Vector2Int cell) => EnemyKilled?.Invoke(cell);
     }

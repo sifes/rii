@@ -34,7 +34,7 @@ namespace Rii.Game.Towers
             if (payouts == 0)
                 return;
 
-            Wallet.Add(payouts * Config.Income);
+            Wallet.Add(payouts * Stats.Income);
             _coin.Show(CoinSeconds);
         }
 

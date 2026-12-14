@@ -48,7 +48,7 @@ namespace Rii.Game.Towers
 
             TargetSelector.InRadius(center, Config.BlastRadius, Enemies.Alive, _hits);
             foreach (var enemy in _hits)
-                enemy.TakeDamage(Config.Damage, Config.Kind);
+                enemy.TakeDamage(Stats.Damage, Config.Kind);
             _hits.Clear();
         }
 

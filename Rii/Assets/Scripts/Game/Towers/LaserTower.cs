@@ -40,7 +40,7 @@ namespace Rii.Game.Towers
 
             _cooldown.Consume();
             ShowBeam(target.Position);
-            target.TakeDamage(Config.Damage, Config.Kind);
+            target.TakeDamage(Stats.Damage, Config.Kind);
         }
 
         // Коли рівень закінчено, вежу вимикають: промінь не має застигнути на полі.

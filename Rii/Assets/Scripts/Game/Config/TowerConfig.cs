@@ -1,4 +1,5 @@
 using System;
+using Rii.Economy;
 using UnityEngine;
 
 namespace Rii.Game.Config
@@ -31,6 +32,13 @@ namespace Rii.Game.Config
         [SerializeField, Min(0)] private int income;
         [SerializeField, Min(0)] private float incomeInterval;
 
+        [Header("Покращення і продаж, відсотки")]
+        [Tooltip("Скільки додає кожен рівень до головного параметра: шкоди, сповільнення або доходу")]
+        [SerializeField, Min(0)] private int upgradeGainPercent = 40;
+        [SerializeField, Min(0)] private int level2PricePercent = 75;
+        [SerializeField, Min(0)] private int level3PricePercent = 100;
+        [SerializeField, Range(0, 100)] private int refundPercent = 70;
+
         [Header("Вигляд")]
         [SerializeField] private Sprite sprite;
 
@@ -46,9 +54,6 @@ namespace Rii.Game.Config
         public float Damage => damage;
         public float ShotsPerSecond => shotsPerSecond;
 
-        /// <summary>Шкода за секунду по одній цілі.</summary>
-        public float DamagePerSecond => damage * shotsPerSecond;
-
         /// <summary>Дальність у клітинках від центру вежі.</summary>
         public float Range => range;
 
@@ -61,6 +66,23 @@ namespace Rii.Game.Config
         public float SlowSeconds => slowSeconds;
         public int Income => income;
         public float IncomeInterval => incomeInterval;
+
+        public UpgradeRules Upgrades =>
+            new UpgradeRules(upgradeGainPercent, level2PricePercent, level3PricePercent, refundPercent);
+
+        /// <summary>
+        /// Сила вежі на рівні від 1 до 3. Кожен рівень додає сталу частку базового значення:
+        /// росте той параметр, який у вежі є.
+        /// </summary>
+        public TowerStats At(int level)
+        {
+            if (level < 1 || level > TowerLevel.Max)
+                throw new ArgumentOutOfRangeException(nameof(level), level, "Рівень вежі має бути від 1 до 3");
+
+            var percent = 100 + upgradeGainPercent * (level - 1);
+            return new TowerStats(damage * percent / 100f, shotsPerSecond, Mathf.Min(1f, slow * percent / 100f),
+                income * percent / 100);
+        }
 
         /// <summary>Фінальний спрайт; null — тимчасова фігура з коду.</summary>
         public Sprite Sprite => sprite;
