@@ -5,10 +5,7 @@ using UnityEngine;
 
 namespace Rii.Game.UI
 {
-    /// <summary>
-    /// Налаштування: гучність і повний екран. Спільна для меню й паузи.
-    /// Звук під'єднають на етапі 4, поки що гучність лише зберігається.
-    /// </summary>
+    /// <summary>Налаштування: гучність і повний екран. Спільна для меню й паузи.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
         public const float Width = 640f;

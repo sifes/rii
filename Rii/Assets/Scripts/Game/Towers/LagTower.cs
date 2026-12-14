@@ -39,6 +39,7 @@ namespace Rii.Game.Towers
 
             _cooldown.Consume();
             _pulse.Show(PulseSeconds);
+            NotifyActed(Position);
             foreach (var enemy in _hits)
                 enemy.ApplySlow(Stats.Slow, Config.SlowSeconds);
             _hits.Clear();

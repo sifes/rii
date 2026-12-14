@@ -22,6 +22,7 @@ namespace Rii.Game.Towers
         private const float PipBottom = -0.39f;
 
         private readonly SpriteRenderer[] _pips = new SpriteRenderer[TowerLevel.Max - 1];
+        private GameEvents _events;
         private bool _isReady;
 
         public TowerConfig Config { get; private set; }
@@ -40,13 +41,14 @@ namespace Rii.Game.Towers
         protected Wallet Wallet { get; private set; }
 
         public void Init(TowerConfig config, Vector2Int cell, EnemyRegistry enemies, Wallet wallet,
-            ShapeFactory shapes)
+            GameEvents events, ShapeFactory shapes)
         {
             Config = config;
             Level = new TowerLevel(config.Cost, config.Upgrades);
             Cell = cell;
             Enemies = enemies;
             Wallet = wallet;
+            _events = events;
             Position = CellMath.CellCenter(cell);
             transform.localPosition = Position;
 
@@ -82,6 +84,9 @@ namespace Rii.Game.Towers
 
         /// <summary>Один крок часу гри. Update викликає його щокадру.</summary>
         public abstract void Tick(float deltaTime);
+
+        /// <summary>Повідомляє, що вежа спрацювала; to — куди саме.</summary>
+        protected void NotifyActed(Vector2 to) => _events.RaiseTowerActed(new TowerAction(Config.Kind, Position, to));
 
         /// <summary>Готує власні частини вежі; конфіг і місце вже задано.</summary>
         protected abstract void OnInit(ShapeFactory shapes);

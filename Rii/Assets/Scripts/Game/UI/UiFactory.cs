@@ -22,6 +22,9 @@ namespace Rii.Game.UI
             _theme = theme;
         }
 
+        /// <summary>Гравець натиснув будь-яку кнопку. Настає до дії самої кнопки.</summary>
+        public event Action Clicked;
+
         public UiShapes Shapes { get; } = new UiShapes();
 
         public void Dispose() => Shapes.Dispose();
@@ -144,7 +147,11 @@ namespace Rii.Game.UI
             button.targetGraphic = light;
             button.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
             button.colors = LightOn(isBright: false);
-            button.onClick.AddListener(() => onClick());
+            button.onClick.AddListener(() =>
+            {
+                Clicked?.Invoke();
+                onClick();
+            });
             return button;
         }
 

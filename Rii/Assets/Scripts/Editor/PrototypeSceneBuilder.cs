@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using Rii.Game;
+using Rii.Game.Audio;
 using Rii.Game.Config;
 using Rii.Game.UI;
 using Rii.Waves;
@@ -75,10 +76,12 @@ namespace Rii.EditorTools
             var enemies = Enemies
                 .Select(kind => SceneParts.LoadOrCreate(EnemyAssetPrefix + kind + ".asset", () => EnemyConfig.CreateDefault(kind)))
                 .ToArray();
+            ArtLinker.LinkSprites();
 
             SceneParts.CreateCamera(new Vector2(level.Width - 1, level.Height - 1) * 0.5f, level.Height * 0.5f + CameraMargin);
             CreateGlobalLight();
-            CreateSession(level, LoadWaves(), LoadDirector(), towers, enemies, UiAssetsBuilder.LoadOrBuild());
+            CreateSession(level, LoadWaves(), LoadDirector(), towers, enemies, UiAssetsBuilder.LoadOrBuild(),
+                ArtLinker.LinkSounds());
             EditorSceneManager.SaveScene(scene, LevelScenePath);
         }
 
@@ -89,6 +92,7 @@ namespace Rii.EditorTools
 
             var menu = new SerializedObject(new GameObject("MainMenu").AddComponent<MainMenu>());
             SceneParts.Connect(menu.FindProperty("theme"), UiAssetsBuilder.LoadOrBuild());
+            SceneParts.Connect(menu.FindProperty("sounds"), ArtLinker.LinkSounds());
             var levels = menu.FindProperty("levels");
             levels.arraySize = LevelTitles.Length;
             for (var i = 0; i < LevelTitles.Length; i++)
@@ -119,7 +123,7 @@ namespace Rii.EditorTools
         }
 
         private static void CreateSession(LevelConfig level, WaveConfig waves, DirectorConfig director,
-            TowerConfig[] towers, EnemyConfig[] enemies, UiTheme theme)
+            TowerConfig[] towers, EnemyConfig[] enemies, UiTheme theme, SoundBank sounds)
         {
             var go = new GameObject("GameSession");
             var session = go.AddComponent<GameSession>();
@@ -131,6 +135,7 @@ namespace Rii.EditorTools
             SceneParts.ConnectAll(serialized.FindProperty("towers"), towers);
             SceneParts.ConnectAll(serialized.FindProperty("enemies"), enemies);
             SceneParts.Connect(serialized.FindProperty("theme"), theme);
+            SceneParts.Connect(serialized.FindProperty("sounds"), sounds);
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

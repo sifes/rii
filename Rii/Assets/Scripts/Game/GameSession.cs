@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Rii.Adaptation;
+using Rii.Audio;
 using Rii.Economy;
+using Rii.Game.Audio;
 using Rii.Game.Config;
 #if UNITY_EDITOR
 using Rii.Game.Debugging;
@@ -39,6 +41,8 @@ namespace Rii.Game
         [SerializeField] private EnemyConfig[] enemies;
         [Tooltip("Без теми рівень працює, але інтерфейсу немає")]
         [SerializeField] private UiTheme theme;
+        [Tooltip("Без банку звуків рівень працює, але мовчить")]
+        [SerializeField] private SoundBank sounds;
 
         private ShapeFactory _shapes;
         private Difficulty? _configuredDifficulty;
@@ -74,6 +78,9 @@ namespace Rii.Game
         public Director Director { get; private set; }
         public MixPlanner Planner { get; private set; }
         public GameSpeed Speed { get; private set; }
+
+        /// <summary>Звук рівня; null, якщо банку звуків не задано.</summary>
+        public SoundPlayer Sounds { get; private set; }
 
         /// <summary>Інтерфейс рівня; null, якщо теми не задано.</summary>
         public Hud Hud { get; private set; }
@@ -200,6 +207,9 @@ namespace Rii.Game
                 Highlighter.IsCovered = Hud.Canvas.IsCovered;
             }
 
+            if (sounds != null)
+                AddSounds();
+
             Events.TowerPlaced += OnFieldChanged;
             Events.TowerSold += OnFieldChanged;
             Events.EnemyDamaged += OnEnemyDamaged;
@@ -225,6 +235,15 @@ namespace Rii.Game
                 Time.timeScale = 1f;
             }
             _shapes?.Dispose();
+        }
+
+        private void AddSounds()
+        {
+            Sounds = CreateChild<SoundPlayer>("Sounds");
+            Sounds.Init(sounds, Settings, sounds.GameMusic);
+            Sounds.gameObject.AddComponent<LevelSounds>().Init(Sounds, sounds, Events, Lives, Waves, Director);
+            if (Hud != null)
+                Hud.ButtonClicked += () => Sounds.Play(SoundId.Click);
         }
 
         private void OnEscape()

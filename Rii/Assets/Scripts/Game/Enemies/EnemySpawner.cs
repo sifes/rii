@@ -2,7 +2,6 @@ using System;
 using Rii.Economy;
 using Rii.Game.Config;
 using Rii.Game.Visual;
-using Rii.Grid;
 using Rii.Navigation;
 using UnityEngine;
 
@@ -58,7 +57,7 @@ namespace Rii.Game.Enemies
         {
             Despawn(enemy);
             _wallet.Add(_bonus.Apply(enemy.Config.Reward));
-            _events.RaiseEnemyKilled(CellMath.CellAt(enemy.Position));
+            _events.RaiseEnemyKilled(new EnemyDeath(enemy.Config.Kind, enemy.Position));
             Resolved?.Invoke(enemy);
         }
 
