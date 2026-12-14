@@ -52,6 +52,8 @@ namespace Rii.Game.UI
         public TowerPanel Tower { get; private set; }
         public IntentPanel Intents { get; private set; }
         public HintBar Hint { get; private set; }
+        /// <summary>Журнал Директора; його показує шар F3.</summary>
+        public JournalPanel Journal { get; private set; }
         public PauseMenu Pause { get; private set; }
         public ResultScreen Result { get; private set; }
         public UiButton StartWaveButton { get; private set; }
@@ -71,7 +73,11 @@ namespace Rii.Game.UI
             Canvas.Init(camera);
 
             var root = Canvas.transform;
-            // Першою, щоб решта інтерфейсу лежала поверх неї.
+            // Журнал і панель вежі першими, щоб решта інтерфейсу лежала поверх них.
+            Journal = _ui.Group(root, "Journal")
+                .Place(Vector2.zero, HudLayout.ScreenMargin + 2f, HudLayout.BottomBar + 26f, JournalPanel.Width, JournalPanel.Height)
+                .gameObject.AddComponent<JournalPanel>();
+            Journal.Init(_ui, session.Journal);
             Tower = _ui.Group(root, "TowerPanel").Stretch().gameObject.AddComponent<TowerPanel>();
             Tower.Init(_ui, session.Inspector, _wallet, camera);
             BuildSidePanel(root, session);

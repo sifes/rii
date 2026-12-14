@@ -6,9 +6,7 @@ using Rii.Audio;
 using Rii.Economy;
 using Rii.Game.Audio;
 using Rii.Game.Config;
-#if UNITY_EDITOR
 using Rii.Game.Debugging;
-#endif
 using Rii.Game.Effects;
 using Rii.Game.Enemies;
 using Rii.Game.Grid;
@@ -77,6 +75,7 @@ namespace Rii.Game
         public WaveCycle Waves { get; private set; }
         public WaveRunner WaveRunner { get; private set; }
         public Director Director { get; private set; }
+        public DirectorJournal Journal { get; private set; }
         public MixPlanner Planner { get; private set; }
         public GameSpeed Speed { get; private set; }
 
@@ -87,6 +86,9 @@ namespace Rii.Game
 
         /// <summary>Інтерфейс рівня; null, якщо теми не задано.</summary>
         public Hud Hud { get; private set; }
+
+        /// <summary>Теплокарта й журнал за клавішею F3; null, якщо теми не задано.</summary>
+        public DebugLayer DebugLayer { get; private set; }
 
         /// <summary>Прогнозований маршрут Біта від входу до Ядра або null, якщо прохід закрито.</summary>
         public IReadOnlyList<Vector2Int> Route { get; private set; }
@@ -187,6 +189,7 @@ namespace Rii.Game
 
             var rules = waves.ToRules();
             Director = new Director(director.ToRules(), Difficulty);
+            Journal = new DirectorJournal();
             Planner = new MixPlanner(rules, () => Director.Demand,
                 enemies.ToDictionary(config => config.Kind, config => config.Price), waves.Mix, waves.BossWave);
             Waves = new WaveCycle(rules, Planner, Wallet, Lives);
@@ -204,6 +207,7 @@ namespace Rii.Game
 
 #if UNITY_EDITOR
             CreateChild<DebugKeys>("DebugKeys").Init(Wallet, Enemies);
+            Journal.Added += DirectorLog.Write;
 #endif
             RefreshRoute();
             if (theme != null)
@@ -211,6 +215,8 @@ namespace Rii.Game
                 Hud = CreateChild<Hud>("Hud");
                 Hud.Init(this, theme, camera, _shapes);
                 Highlighter.IsCovered = Hud.Canvas.IsCovered;
+                DebugLayer = CreateChild<DebugLayer>("DebugLayer");
+                DebugLayer.Init(this, theme, _shapes);
             }
 
             if (sounds != null)
@@ -295,12 +301,9 @@ namespace Rii.Game
             if (wave == Waves.TotalWaves)
                 return;
 
-            var report = _observer.Report();
-            Director.Consider(report);
+            Director.Consider(_observer.Report());
             _rewardBonus.Percent = Director.RewardBonusPercent;
-#if UNITY_EDITOR
-            DirectorLog.Write(report, Director);
-#endif
+            Journal.Record(Director, Planner.Purchases(wave + 1));
         }
 
         private void OnPhaseChanged(WavePhase phase)

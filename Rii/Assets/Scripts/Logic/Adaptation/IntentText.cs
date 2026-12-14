@@ -35,6 +35,12 @@ namespace Rii.Adaptation
             };
         }
 
+        /// <summary>Кого додано проти головної вежі, наприклад «+2 Щити»; null, якщо нікого.</summary>
+        internal static string CounterLine(Director director, WavePurchases purchases) =>
+            purchases.CounterCount > 0 && director.Counter is { } enemy
+                ? $"+{purchases.CounterCount} {CountedOf(enemy, purchases.CounterCount)}"
+                : null;
+
         private static string Observation(Director director)
         {
             var report = director.LastReport;
@@ -60,8 +66,8 @@ namespace Rii.Adaptation
 
             if (hasBoss)
                 yield return "Ядро-бос";
-            if (counter is { } enemy)
-                yield return $"+{purchases.CounterCount} {CountedOf(enemy, purchases.CounterCount)}";
+            if (counter != null)
+                yield return CounterLine(director, purchases);
             if (news.Length > 0)
                 yield return "Уперше: " + string.Join(", ", news);
             if (!hasBoss && counter == null && news.Length == 0)
