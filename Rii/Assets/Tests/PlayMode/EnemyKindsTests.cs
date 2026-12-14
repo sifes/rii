@@ -15,20 +15,20 @@ namespace Rii.Tests.PlayMode
         private const float Step = 0.05f;
 
         [Test]
-        public void Shield_LaserDealsHalf_ImpulseDealsFull()
+        public void Shield_ResistsLaser_ImpulseDealsFull()
         {
             var hits = new List<EnemyDamage>();
             _session.Events.EnemyDamaged += hits.Add;
             var shield = Spawn(EnemyKind.Shield);
 
             shield.TakeDamage(10f, TowerKind.Laser);
-            Assert.That(shield.HpBar.Fraction, Is.EqualTo(85f / 90f).Within(1e-4f));
+            Assert.That(shield.HpBar.Fraction, Is.EqualTo(87f / 90f).Within(1e-4f));
 
             shield.TakeDamage(8f, TowerKind.Impulse);
-            Assert.That(shield.HpBar.Fraction, Is.EqualTo(77f / 90f).Within(1e-4f));
+            Assert.That(shield.HpBar.Fraction, Is.EqualTo(79f / 90f).Within(1e-4f));
 
             // Директор і статистика рахують справді завдану шкоду.
-            Assert.That(hits.Select(hit => hit.Amount), Is.EqualTo(new[] { 5f, 8f }));
+            Assert.That(hits.Select(hit => hit.Amount), Is.EqualTo(new[] { 3f, 8f }).Within(1e-4f));
         }
 
         [Test]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Rii.Game.Enemies;
 using Rii.Game.Towers;
+using Rii.Waves;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -19,15 +20,15 @@ namespace Rii.Tests.PlayMode
         public void Blast_HitsAllWithinRadius_NotOutside()
         {
             var tower = PlaceImpulse();
-            var leader = BitAt(5f);
-            var inside = BitAt(3.6f);
-            var outside = BitAt(3.4f);
+            var leader = EnemyAt(EnemyKind.Shield, 5f);
+            var inside = EnemyAt(EnemyKind.Shield, 3.6f);
+            var outside = EnemyAt(EnemyKind.Shield, 3.4f);
 
             tower.Tick(Step);
 
-            Assert.That(HealthOf(leader), Is.EqualTo(22f).Within(1e-3f));
-            Assert.That(HealthOf(inside), Is.EqualTo(22f).Within(1e-3f));
-            Assert.That(HealthOf(outside), Is.EqualTo(30f).Within(1e-3f));
+            Assert.That(HealthOf(leader), Is.EqualTo(60f).Within(1e-3f));
+            Assert.That(HealthOf(inside), Is.EqualTo(60f).Within(1e-3f));
+            Assert.That(HealthOf(outside), Is.EqualTo(90f).Within(1e-3f));
         }
 
         [Test]
@@ -46,7 +47,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(kills, Is.EqualTo(3));
             Assert.That(hits, Has.Count.EqualTo(3));
             Assert.That(hits, Has.All.Matches<EnemyDamage>(hit => hit.Source == TowerKind.Impulse && hit.Amount == 5f));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 - 150 + 3 * 5));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(350 - 150 + 3 * 5));
             Assert.That(_session.Enemies.Alive, Is.Empty);
         }
 
@@ -54,14 +55,14 @@ namespace Rii.Tests.PlayMode
         public void ShootsOnceInTwoSeconds()
         {
             var tower = PlaceImpulse();
-            var bit = BitAt(5f);
+            var shield = EnemyAt(EnemyKind.Shield, 5f);
 
             tower.Tick(Step);
             tower.Tick(1.9f);
-            Assert.That(HealthOf(bit), Is.EqualTo(22f).Within(1e-3f));
+            Assert.That(HealthOf(shield), Is.EqualTo(60f).Within(1e-3f));
 
             tower.Tick(0.1f);
-            Assert.That(HealthOf(bit), Is.EqualTo(14f).Within(1e-3f));
+            Assert.That(HealthOf(shield), Is.EqualTo(30f).Within(1e-3f));
         }
 
         [Test]

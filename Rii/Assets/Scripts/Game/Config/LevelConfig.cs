@@ -1,3 +1,5 @@
+using System;
+using Rii.Waves;
 using UnityEngine;
 
 namespace Rii.Game.Config
@@ -16,14 +18,27 @@ namespace Rii.Game.Config
         [SerializeField] private Vector2Int core = new Vector2Int(15, 4);
 
         [Header("Старт рівня")]
-        [SerializeField, Min(0)] private int startGold = 300;
+        [Tooltip("Що складніша гра, то менше золота: більше ворогів і так приносять більше нагород")]
+        [SerializeField, Min(0)] private int startGoldEasy = 500;
+        [SerializeField, Min(0)] private int startGoldNormal = 350;
+        [SerializeField, Min(0)] private int startGoldHard = 300;
         [SerializeField, Min(1)] private int coreLives = 20;
 
         public int Width => width;
         public int Height => height;
         public Vector2Int Entrance => entrance;
         public Vector2Int Core => core;
-        public int StartGold => startGold;
         public int CoreLives => coreLives;
+
+        public int StartGoldFor(Difficulty difficulty)
+        {
+            switch (difficulty)
+            {
+                case Difficulty.Easy: return startGoldEasy;
+                case Difficulty.Normal: return startGoldNormal;
+                case Difficulty.Hard: return startGoldHard;
+                default: throw new ArgumentOutOfRangeException(nameof(difficulty), difficulty, "Невідома складність");
+            }
+        }
     }
 }

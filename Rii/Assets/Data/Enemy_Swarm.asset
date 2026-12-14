@@ -24,6 +24,6 @@ MonoBehaviour:
   budgetCost: 24
   groupSize: 8
   groupInterval: 0.15
-  dangerWeight: 1
+  dangerWeight: 0.5
   visualSize: 0.3
   sprite: {fileID: 0}

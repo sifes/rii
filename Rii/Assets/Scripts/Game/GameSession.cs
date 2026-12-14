@@ -156,7 +156,7 @@ namespace Rii.Game
             Difficulty = _configuredDifficulty ?? Settings.Difficulty;
             Grid = new GridMap(level.Width, level.Height, level.Entrance, level.Core);
             Navigator = new Navigator(Grid);
-            Wallet = new Wallet(level.StartGold);
+            Wallet = new Wallet(level.StartGoldFor(Difficulty));
             Lives = new CoreLives(level.CoreLives);
             Events = new GameEvents();
             Stats = new SessionStats(Events);

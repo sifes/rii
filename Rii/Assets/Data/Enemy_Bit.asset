@@ -17,5 +17,5 @@ MonoBehaviour:
   coreDamage: 1
   reward: 5
   budgetCost: 10
-  dangerWeight: 1
+  dangerWeight: 0.5
   sprite: {fileID: 0}

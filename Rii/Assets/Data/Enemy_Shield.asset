@@ -18,7 +18,7 @@ MonoBehaviour:
   speed: 1.5
   coreDamage: 1
   resistTo: 0
-  resistance: 0.5
+  resistance: 0.7
   lagResistance: 0
   reward: 12
   budgetCost: 30

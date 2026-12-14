@@ -23,7 +23,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(_session.Highlighter.HoveredCell, Is.EqualTo(Cell));
             Assert.That(_session.Highlighter.CurrentColor, Is.EqualTo(Palette.Hover));
             Assert.That(_session.TowerBuilder.Towers, Is.Empty);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(350));
         }
 
         [UnityTest]
@@ -33,7 +33,7 @@ namespace Rii.Tests.PlayMode
             yield return ClickCell(Cell);
 
             AssertPlaced<LaserTower>(Cell);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(250));
         }
 
         [UnityTest]
@@ -43,7 +43,7 @@ namespace Rii.Tests.PlayMode
             yield return ClickCell(Cell);
 
             AssertPlaced<ImpulseTower>(Cell);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(150));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(200));
         }
 
         [UnityTest]

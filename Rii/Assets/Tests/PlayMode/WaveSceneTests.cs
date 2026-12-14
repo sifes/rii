@@ -26,7 +26,7 @@ namespace Rii.Tests.PlayMode
 
             Assert.That(spawned, Is.EqualTo(10));
             Assert.That(_session.Lives.Current, Is.EqualTo(10));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(325));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(375));
             Assert.That(_session.Waves.Phase, Is.EqualTo(WavePhase.Build));
             Assert.That(_session.Waves.Wave, Is.EqualTo(2));
         }
@@ -43,7 +43,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(_session.Waves.Phase, Is.EqualTo(WavePhase.Defeat));
             Assert.That(_session.Waves.Wave, Is.EqualTo(2));
             Assert.That(_session.Lives.Current, Is.Zero);
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(325), "За програну хвилю бонусу немає");
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(375), "За програну хвилю бонусу немає");
             Assert.That(_session.Enemies.Alive, Is.Not.Empty);
             foreach (var enemy in _session.Enemies.Alive)
                 Assert.That(enemy.enabled, Is.False);
@@ -72,7 +72,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(killed, Is.EqualTo(515));
             Assert.That(bosses, Is.EqualTo(1));
             Assert.That(_session.Waves.Phase, Is.EqualTo(WavePhase.Victory));
-            Assert.That(_session.Wallet.Gold, Is.EqualTo(300 + 2592 + 15 * 25));
+            Assert.That(_session.Wallet.Gold, Is.EqualTo(350 + 2592 + 15 * 25));
             Assert.That(_session.Lives.Current, Is.EqualTo(20));
         }
 
@@ -124,7 +124,7 @@ namespace Rii.Tests.PlayMode
             Assert.That(fresh, Is.Not.SameAs(_session));
             Assert.That(fresh.Waves.Phase, Is.EqualTo(WavePhase.Build));
             Assert.That(fresh.Waves.Wave, Is.EqualTo(1));
-            Assert.That(fresh.Wallet.Gold, Is.EqualTo(300));
+            Assert.That(fresh.Wallet.Gold, Is.EqualTo(350));
             Assert.That(fresh.Lives.Current, Is.EqualTo(20));
             Assert.That(fresh.TowerBuilder.Towers, Is.Empty);
             Assert.That(fresh.Enemies.Alive, Is.Empty);
