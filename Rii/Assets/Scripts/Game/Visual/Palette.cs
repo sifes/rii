@@ -51,6 +51,7 @@ namespace Rii.Game.Visual
         public const int Markers = 10;
         public const int Towers = 12;
         public const int Enemies = 14;
+        public const int Effects = 15;
         public const int Beam = 16;
         public const int HpBarBack = 17;
         public const int HpBarFill = 18;

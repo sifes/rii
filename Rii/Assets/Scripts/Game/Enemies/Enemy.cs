@@ -46,8 +46,8 @@ namespace Rii.Game.Enemies
             _health = new Health(config.Health);
             transform.localPosition = _follower.Position;
 
-            var sprite = config.Sprite != null ? config.Sprite : shapes.ForEnemy(config.Kind);
-            _body = SpriteObjects.Create(transform, "Body", sprite, Palette.Swarm, SortingOrders.Enemies, Vector2.zero, config.VisualSize);
+            _body = SpriteObjects.Create(transform, "Body", shapes.ForEnemy(config), Palette.Swarm,
+                SortingOrders.Enemies, Vector2.zero, config.VisualSize, shapes.Glow);
 
             var bar = new GameObject("HpBar");
             bar.transform.SetParent(transform, false);

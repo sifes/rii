@@ -27,9 +27,9 @@ namespace Rii.Game.Grid
             }
 
             SpriteObjects.Create(transform, "Entrance", shapes.Diamond, Palette.Swarm,
-                SortingOrders.Markers, CellMath.CellCenter(grid.Entrance), EntranceScale);
+                SortingOrders.Markers, CellMath.CellCenter(grid.Entrance), EntranceScale, shapes.Glow);
             SpriteObjects.Create(transform, "Core", shapes.Circle, Palette.Player,
-                SortingOrders.Markers, CellMath.CellCenter(grid.Core), CoreScale);
+                SortingOrders.Markers, CellMath.CellCenter(grid.Core), CoreScale, shapes.Glow);
         }
     }
 }

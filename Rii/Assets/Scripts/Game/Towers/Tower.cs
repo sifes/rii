@@ -53,7 +53,7 @@ namespace Rii.Game.Towers
             transform.localPosition = Position;
 
             SpriteObjects.Create(transform, "Body", shapes.ForTower(config), Palette.Player,
-                SortingOrders.Towers, Vector2.zero, BodyScale);
+                SortingOrders.Towers, Vector2.zero, BodyScale, shapes.Glow);
 
             for (var i = 0; i < _pips.Length; i++)
                 _pips[i] = SpriteObjects.Create(transform, "Pip", shapes.Circle, Palette.Gold,

@@ -9,6 +9,7 @@ using Rii.Game.Config;
 #if UNITY_EDITOR
 using Rii.Game.Debugging;
 #endif
+using Rii.Game.Effects;
 using Rii.Game.Enemies;
 using Rii.Game.Grid;
 using Rii.Game.Input;
@@ -78,6 +79,8 @@ namespace Rii.Game
         public Director Director { get; private set; }
         public MixPlanner Planner { get; private set; }
         public GameSpeed Speed { get; private set; }
+
+        public LevelEffects Effects { get; private set; }
 
         /// <summary>Звук рівня; null, якщо банку звуків не задано.</summary>
         public SoundPlayer Sounds { get; private set; }
@@ -178,6 +181,9 @@ namespace Rii.Game
             Spawner = CreateChild<EnemySpawner>("Enemies");
             _rewardBonus = new RewardBonus();
             Spawner.Init(Navigator, Wallet, _rewardBonus, Lives, Events, Enemies, _shapes);
+
+            Effects = CreateChild<LevelEffects>("Effects");
+            Effects.Init(Events, EnemyConfigOf, _shapes);
 
             var rules = waves.ToRules();
             Director = new Director(director.ToRules(), Difficulty);

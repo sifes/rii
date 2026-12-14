@@ -73,18 +73,23 @@ namespace Rii.Tests.PlayMode
         /// <summary>Зберігає кадр камери в Logs/snapshots для перегляду очима.</summary>
         protected IEnumerator SaveSnapshot(string fileName)
         {
-            var target = new RenderTexture(SnapshotWidth, SnapshotHeight, 24);
+            // Камера бере формат текстури: у 8-бітній яскравість обрізалася б до Bloom, і знімок був би без ореолів.
+            var target = new RenderTexture(SnapshotWidth, SnapshotHeight, 24, RenderTextureFormat.DefaultHDR);
             _camera.targetTexture = target;
             yield return null;
             yield return null;
 
             _camera.Render();
             var previous = RenderTexture.active;
-            RenderTexture.active = target;
+            var screen = RenderTexture.GetTemporary(SnapshotWidth, SnapshotHeight, 0, RenderTextureFormat.ARGB32,
+                RenderTextureReadWrite.sRGB);
+            Graphics.Blit(target, screen);
+            RenderTexture.active = screen;
             var image = new Texture2D(SnapshotWidth, SnapshotHeight, TextureFormat.RGB24, false);
             image.ReadPixels(new Rect(0, 0, SnapshotWidth, SnapshotHeight), 0, 0);
             image.Apply();
             RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(screen);
             _camera.targetTexture = null;
             // Інтерфейс повертається до розміру вікна лише в наступному кадрі.
             yield return null;

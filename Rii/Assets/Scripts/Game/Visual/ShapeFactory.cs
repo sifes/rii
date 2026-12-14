@@ -2,6 +2,7 @@ using System;
 using Rii.Game.Config;
 using Rii.Waves;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Rii.Game.Visual
 {
@@ -23,7 +24,12 @@ namespace Rii.Game.Visual
         private const int StarPoints = 8;
         private const float StarInner = 0.33f;
 
+        // У скільки разів світні спрайти яскравіші за свій колір: усе понад поріг Bloom дає ореол.
+        private const float GlowStrength = 2f;
+
+
         private readonly SpritePainter _painter = new SpritePainter();
+        private Material _glow;
 
         public ShapeFactory()
         {
@@ -65,6 +71,30 @@ namespace Rii.Game.Visual
                 var tip = Mathf.Abs(turn - 0.5f) * 2f;
                 return Edge(Mathf.Lerp(StarInner, 0.5f, tip) - Mathf.Sqrt(u * u + v * v));
             }, StarResolution);
+        }
+
+        /// <summary>
+        /// Матеріал неонових спрайтів поля. Яскравість більша за одиницю, тому Bloom торкається
+        /// саме їх, а клітинки й інтерфейс лишаються чіткими.
+        /// </summary>
+        public Material Glow
+        {
+            get
+            {
+                if (_glow == null)
+                {
+                    var probe = new GameObject("Glow") { hideFlags = HideFlags.HideAndDontSave };
+                    _glow = new Material(probe.AddComponent<SpriteRenderer>().sharedMaterial)
+                    {
+                        name = "Glow",
+                        hideFlags = HideFlags.DontSave,
+                        // Unity переводить колір матеріалу в лінійний простір, тому множник задаємо в гаммі.
+                        color = new Color(GlowStrength, GlowStrength, GlowStrength, 1f).gamma,
+                    };
+                    Object.Destroy(probe);
+                }
+                return _glow;
+            }
         }
 
         public Sprite Square { get; }
@@ -110,10 +140,19 @@ namespace Rii.Game.Visual
             }
         }
 
-        public void Dispose() => _painter.Dispose();
+        public void Dispose()
+        {
+            _painter.Dispose();
+            if (_glow != null)
+                Object.Destroy(_glow);
+        }
 
-        /// <summary>Тимчасовий силует ворога, щоб типи різнилися без кольору.</summary>
-        public Sprite ForEnemy(EnemyKind kind)
+        /// <summary>Фінальний спрайт ворога з конфіга, а поки його немає — силует його типу.</summary>
+        public Sprite ForEnemy(EnemyConfig config) =>
+            config.Sprite != null ? config.Sprite : SilhouetteOf(config.Kind);
+
+        // Типи ворогів теж мають різнитися без кольору.
+        private Sprite SilhouetteOf(EnemyKind kind)
         {
             switch (kind)
             {
