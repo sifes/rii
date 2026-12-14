@@ -34,6 +34,8 @@ namespace Rii.Tests.PlayMode
         public IEnumerator LoadScene()
         {
             UseDefaultSettings();
+            // Звук грає, але динаміки мовчать: тести запускають і вночі.
+            AudioListener.volume = 0f;
             BeforeLoad();
             yield return SceneManager.LoadSceneAsync(SceneName, LoadSceneMode.Single);
             yield return null;
@@ -45,6 +47,7 @@ namespace Rii.Tests.PlayMode
         [TearDown]
         public void RestoreSettings()
         {
+            AudioListener.volume = 1f;
             _settings.MusicVolume = _savedMusic;
             _settings.EffectsVolume = _savedEffects;
             _settings.Difficulty = _savedDifficulty;
