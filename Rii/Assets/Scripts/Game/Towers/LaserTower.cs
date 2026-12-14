@@ -40,6 +40,7 @@ namespace Rii.Game.Towers
 
             _cooldown.Consume();
             ShowBeam(target.Position);
+            NotifyActed(target.Position);
             target.TakeDamage(Stats.Damage, Config.Kind);
         }
 

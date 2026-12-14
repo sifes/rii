@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &797340069
+--- !u!1 &1513027359
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,10 +127,69 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 797340073}
-  - component: {fileID: 797340072}
-  - component: {fileID: 797340071}
-  - component: {fileID: 797340070}
+  - component: {fileID: 1513027361}
+  - component: {fileID: 1513027360}
+  m_Layer: 0
+  m_Name: MainMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1513027360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1513027359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df58b6cf01252d647be0a5130910479a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rii.Game::Rii.Game.UI.MainMenu
+  theme: {fileID: 11400000, guid: 480d5a0c27c23ad4bb3259976ea0f348, type: 2}
+  levels:
+  - title: "\u0428\u043B\u044E\u0437"
+    scene: Level1_Gateway
+    level: {fileID: 11400000, guid: 7f69e8c1bf034294385db5fd8dbded21, type: 2}
+    waves: {fileID: 11400000, guid: 11bf9044997160b48bf2376069648259, type: 2}
+  - title: "\u0420\u043E\u0437\u0432\u0438\u043B\u043A\u0430"
+    scene: 
+    level: {fileID: 0}
+    waves: {fileID: 0}
+  - title: "\u0421\u0435\u0440\u0446\u0435 \u043C\u0435\u0440\u0435\u0436\u0456"
+    scene: 
+    level: {fileID: 0}
+    waves: {fileID: 0}
+  sounds: {fileID: 11400000, guid: a11dd032d715b8b429e5e322de631f33, type: 2}
+--- !u!4 &1513027361
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1513027359}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1688690184
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1688690188}
+  - component: {fileID: 1688690187}
+  - component: {fileID: 1688690186}
+  - component: {fileID: 1688690185}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -138,21 +197,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &797340070
+--- !u!81 &1688690185
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 797340069}
+  m_GameObject: {fileID: 1688690184}
   m_Enabled: 1
---- !u!114 &797340071
+--- !u!114 &1688690186
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 797340069}
+  m_GameObject: {fileID: 1688690184}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
@@ -190,13 +249,13 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!20 &797340072
+--- !u!20 &1688690187
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 797340069}
+  m_GameObject: {fileID: 1688690184}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -241,74 +300,16 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &797340073
+--- !u!4 &1688690188
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 797340069}
+  m_GameObject: {fileID: 1688690184}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1427560542
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1427560544}
-  - component: {fileID: 1427560543}
-  m_Layer: 0
-  m_Name: MainMenu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1427560543
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1427560542}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: df58b6cf01252d647be0a5130910479a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Rii.Game::Rii.Game.UI.MainMenu
-  theme: {fileID: 11400000, guid: 480d5a0c27c23ad4bb3259976ea0f348, type: 2}
-  levels:
-  - title: "\u0428\u043B\u044E\u0437"
-    scene: Level1_Gateway
-    level: {fileID: 11400000, guid: 7f69e8c1bf034294385db5fd8dbded21, type: 2}
-    waves: {fileID: 11400000, guid: 11bf9044997160b48bf2376069648259, type: 2}
-  - title: "\u0420\u043E\u0437\u0432\u0438\u043B\u043A\u0430"
-    scene: 
-    level: {fileID: 0}
-    waves: {fileID: 0}
-  - title: "\u0421\u0435\u0440\u0446\u0435 \u043C\u0435\u0440\u0435\u0436\u0456"
-    scene: 
-    level: {fileID: 0}
-    waves: {fileID: 0}
---- !u!4 &1427560544
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1427560542}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -318,5 +319,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 797340073}
-  - {fileID: 1427560544}
+  - {fileID: 1688690188}
+  - {fileID: 1513027361}

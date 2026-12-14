@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Rii.Audio;
+using Rii.Game.Audio;
 using Rii.Game.Visual;
 using Rii.Session;
 using UnityEngine;
@@ -34,10 +36,15 @@ namespace Rii.Game.UI
 
         [SerializeField] private UiTheme theme;
         [SerializeField] private LevelEntry[] levels;
+        [Tooltip("Без банку звуків меню працює, але мовчить")]
+        [SerializeField] private SoundBank sounds;
 
         private readonly Dictionary<MenuPage, GameObject> _pages = new Dictionary<MenuPage, GameObject>();
         private UiFactory _ui;
         private ShapeFactory _shapes;
+
+        /// <summary>null, якщо банку звуків не задано.</summary>
+        public SoundPlayer Sounds { get; private set; }
 
         public MenuPage Page { get; private set; }
 
@@ -75,6 +82,13 @@ namespace Rii.Game.UI
             Settings.Init(_ui, settings, ShowHome);
             Authors = AddPanel<AuthorsPanel>(root, MenuPage.Authors, 260f, 120f, 760f, 380f);
             Authors.Init(_ui, ShowHome);
+
+            if (sounds != null)
+            {
+                Sounds = gameObject.AddComponent<SoundPlayer>();
+                Sounds.Init(sounds, settings, sounds.MenuMusic);
+                _ui.Clicked += () => Sounds.Play(SoundId.Click);
+            }
 
             ShowHome();
         }

@@ -1,3 +1,4 @@
+using System;
 using Rii.Economy;
 using Rii.Game.Visual;
 using Rii.Session;
@@ -43,6 +44,9 @@ namespace Rii.Game.UI
         /// <summary>Таймер будівництва або кількість ворогів під час атаки.</summary>
         public string CounterText => _counter.text;
 
+        /// <summary>Натиснуто будь-яку кнопку рівня.</summary>
+        public event Action ButtonClicked;
+
         public UiCanvas Canvas { get; private set; }
         public ShopPanel Shop { get; private set; }
         public TowerPanel Tower { get; private set; }
@@ -57,6 +61,7 @@ namespace Rii.Game.UI
         public void Init(GameSession session, UiTheme theme, Camera camera, ShapeFactory towerShapes)
         {
             _ui = new UiFactory(theme);
+            _ui.Clicked += () => ButtonClicked?.Invoke();
             _wallet = session.Wallet;
             _lives = session.Lives;
             _waves = session.Waves;

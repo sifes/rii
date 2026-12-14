@@ -1,4 +1,5 @@
 using System;
+using Rii.Waves;
 using UnityEngine;
 
 namespace Rii
@@ -31,6 +32,36 @@ namespace Rii
         public float Amount { get; }
     }
 
+    /// <summary>Вежа спрацювала: вистрілила, сповільнила ворогів або дала золото.</summary>
+    public readonly struct TowerAction
+    {
+        public TowerAction(TowerKind kind, Vector2 from, Vector2 to)
+        {
+            Kind = kind;
+            From = from;
+            To = to;
+        }
+
+        public TowerKind Kind { get; }
+        public Vector2 From { get; }
+
+        /// <summary>Ціль пострілу або центр вибуху; у Лага й Майнера — сама вежа.</summary>
+        public Vector2 To { get; }
+    }
+
+    /// <summary>Загибель ворога на полі.</summary>
+    public readonly struct EnemyDeath
+    {
+        public EnemyDeath(EnemyKind kind, Vector2 position)
+        {
+            Kind = kind;
+            Position = position;
+        }
+
+        public EnemyKind Kind { get; }
+        public Vector2 Position { get; }
+    }
+
     /// <summary>
     /// Події, якими модулі гри повідомляють одне одного. Один екземпляр на сесію:
     /// статичних подій немає, бо домен при вході в Play mode не перезавантажується.
@@ -49,15 +80,19 @@ namespace Rii
         public event Action<EnemyDamage> EnemyDamaged;
 
         /// <summary>
-        /// Ворога вбито; аргумент — клітинка загибелі. Настає після <see cref="EnemyDamaged"/>
+        /// Ворога вбито. Настає після <see cref="EnemyDamaged"/>
         /// від смертельного пострілу, рівно один раз на ворога.
         /// </summary>
-        public event Action<Vector2Int> EnemyKilled;
+        public event Action<EnemyDeath> EnemyKilled;
+
+        /// <summary>Вежа спрацювала. На правила не впливає, потрібно звукові й ефектам.</summary>
+        public event Action<TowerAction> TowerActed;
 
         public void RaiseTowerPlaced(Vector2Int cell, TowerKind kind) => TowerPlaced?.Invoke(cell, kind);
         public void RaiseTowerUpgraded(Vector2Int cell, TowerKind kind) => TowerUpgraded?.Invoke(cell, kind);
         public void RaiseTowerSold(Vector2Int cell, TowerKind kind) => TowerSold?.Invoke(cell, kind);
         public void RaiseEnemyDamaged(EnemyDamage damage) => EnemyDamaged?.Invoke(damage);
-        public void RaiseEnemyKilled(Vector2Int cell) => EnemyKilled?.Invoke(cell);
+        public void RaiseEnemyKilled(EnemyDeath death) => EnemyKilled?.Invoke(death);
+        public void RaiseTowerActed(TowerAction action) => TowerActed?.Invoke(action);
     }
 }

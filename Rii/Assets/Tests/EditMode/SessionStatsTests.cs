@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Rii.Economy;
+using Rii.Waves;
 using UnityEngine;
 
 namespace Rii.Tests
@@ -19,8 +20,8 @@ namespace Rii.Tests
         [Test]
         public void Kills_Counted()
         {
-            _events.RaiseEnemyKilled(Vector2Int.zero);
-            _events.RaiseEnemyKilled(Vector2Int.one);
+            _events.RaiseEnemyKilled(new EnemyDeath(EnemyKind.Bit, Vector2.zero));
+            _events.RaiseEnemyKilled(new EnemyDeath(EnemyKind.Boss, Vector2.one));
 
             Assert.That(_stats.Kills, Is.EqualTo(2));
         }

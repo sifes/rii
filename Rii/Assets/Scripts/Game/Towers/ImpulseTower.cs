@@ -45,6 +45,7 @@ namespace Rii.Game.Towers
             var center = target.Position;
             _blast.Transform.localPosition = center - Position;
             _blast.Show(BlastSeconds);
+            NotifyActed(center);
 
             TargetSelector.InRadius(center, Config.BlastRadius, Enemies.Alive, _hits);
             foreach (var enemy in _hits)

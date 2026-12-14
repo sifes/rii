@@ -36,6 +36,7 @@ namespace Rii.Game.Towers
 
             Wallet.Add(payouts * Stats.Income);
             _coin.Show(CoinSeconds);
+            NotifyActed(Position);
         }
 
         private void OnDisable() => _coin?.Hide();
