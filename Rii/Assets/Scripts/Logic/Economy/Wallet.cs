@@ -47,6 +47,15 @@ namespace Rii.Economy
             Changed?.Invoke(Gold);
         }
 
+        /// <summary>Повертає витрачене, наприклад за продану вежу. Це не заробіток.</summary>
+        public void Refund(int amount)
+        {
+            RequireNonNegative(amount, nameof(amount));
+            Gold += amount;
+            TotalSpent -= amount;
+            Changed?.Invoke(Gold);
+        }
+
         private static void RequireNonNegative(int amount, string name)
         {
             if (amount < 0)

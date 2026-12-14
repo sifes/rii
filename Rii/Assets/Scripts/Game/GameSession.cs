@@ -65,6 +65,7 @@ namespace Rii.Game
         public CellHighlighter Highlighter { get; private set; }
         public RoutePreview RoutePreview { get; private set; }
         public TowerBuilder TowerBuilder { get; private set; }
+        public TowerInspector Inspector { get; private set; }
         public RangeIndicator RangeIndicator { get; private set; }
         public EnemyRegistry Enemies { get; private set; }
         public EnemySpawner Spawner { get; private set; }
@@ -162,8 +163,10 @@ namespace Rii.Game
             TowerBuilder = CreateChild<TowerBuilder>("Towers");
             TowerBuilder.Init(Grid, Wallet, Events, Enemies, _shapes, Highlighter);
 
+            Inspector = new TowerInspector(TowerBuilder, Wallet, Events);
+
             RangeIndicator = CreateChild<RangeIndicator>("RangeIndicator");
-            RangeIndicator.Init(Highlighter, TowerBuilder, _shapes);
+            RangeIndicator.Init(Highlighter, TowerBuilder, Inspector, _shapes);
 
             Spawner = CreateChild<EnemySpawner>("Enemies");
             _rewardBonus = new RewardBonus();
@@ -175,7 +178,7 @@ namespace Rii.Game
                 enemies.ToDictionary(config => config.Kind, config => config.Price), waves.Mix, waves.BossWave);
             Waves = new WaveCycle(rules, Planner, Wallet, Lives);
             _observer = new WaveObserver(Events, Lives, Waves, kind => EnemyConfigOf(kind).Health,
-                () => TowerBuilder.Towers.Sum(tower => tower.Config.DamagePerSecond));
+                () => TowerBuilder.Towers.Sum(tower => tower.Stats.DamagePerSecond));
             Waves.PhaseChanged += OnPhaseChanged;
             Waves.WaveEnded += OnWaveEnded;
             WaveRunner = CreateChild<WaveRunner>("Waves");
@@ -184,7 +187,7 @@ namespace Rii.Game
             Speed = new GameSpeed();
             Speed.Changed += ApplySpeed;
 
-            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Highlighter, Waves, Speed, OnEscape);
+            CreateChild<LevelInput>("Input").Init(towers, TowerBuilder, Inspector, Highlighter, Waves, Speed, OnEscape);
 
 #if UNITY_EDITOR
             CreateChild<DebugKeys>("DebugKeys").Init(Wallet, Enemies);
@@ -197,7 +200,8 @@ namespace Rii.Game
                 Highlighter.IsCovered = Hud.Canvas.IsCovered;
             }
 
-            Events.TowerPlaced += OnTowerPlaced;
+            Events.TowerPlaced += OnFieldChanged;
+            Events.TowerSold += OnFieldChanged;
             Events.EnemyDamaged += OnEnemyDamaged;
 
             var fitter = camera.GetComponent<CameraFitter>();
@@ -210,7 +214,8 @@ namespace Rii.Game
         {
             if (Events != null)
             {
-                Events.TowerPlaced -= OnTowerPlaced;
+                Events.TowerPlaced -= OnFieldChanged;
+                Events.TowerSold -= OnFieldChanged;
                 Events.EnemyDamaged -= OnEnemyDamaged;
             }
             // Наступна сцена має початися зі звичайною швидкістю.
@@ -225,7 +230,8 @@ namespace Rii.Game
         private void OnEscape()
         {
             var isSettingsOpen = Hud != null && Hud.Pause.IsSettingsOpen;
-            switch (EscapeRule.Decide(isSettingsOpen, Speed.IsPaused, TowerBuilder.Selected != null, Waves.IsFinished))
+            switch (EscapeRule.Decide(isSettingsOpen, Speed.IsPaused,
+                TowerBuilder.Selected != null || Inspector.Current != null, Waves.IsFinished))
             {
                 case EscapeAction.CloseSettings:
                     Hud.Pause.CloseSettings();
@@ -235,6 +241,7 @@ namespace Rii.Game
                     break;
                 case EscapeAction.Deselect:
                     TowerBuilder.Deselect();
+                    Inspector.Close();
                     break;
                 case EscapeAction.Pause:
                     Speed.SetPaused(true);
@@ -244,7 +251,8 @@ namespace Rii.Game
 
         private void ApplySpeed() => Time.timeScale = Speed.Scale;
 
-        private void OnTowerPlaced(Vector2Int cell, TowerKind kind)
+        // Стін стало більше або менше: прогноз і всі вороги на полі шукають шлях заново.
+        private void OnFieldChanged(Vector2Int cell, TowerKind kind)
         {
             RefreshRoute();
             Enemies.RerouteAll(Navigator);
@@ -279,6 +287,7 @@ namespace Rii.Game
         // Рівень закінчено: вороги й вежі завмирають, будувати більше не можна.
         private void FreezeField()
         {
+            Inspector.Close();
             TowerBuilder.IsLocked = true;
             foreach (var enemy in Enemies.Alive)
                 enemy.enabled = false;

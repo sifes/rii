@@ -1,3 +1,4 @@
+using Rii.Game.Config;
 using Rii.Game.Grid;
 using Rii.Game.Visual;
 using Rii.Grid;
@@ -6,7 +7,7 @@ using UnityEngine;
 namespace Rii.Game.Towers
 {
     /// <summary>
-    /// Коло дальності під курсором: для поставленої вежі — її власне,
+    /// Коло дальності відкритої вежі, а без неї — під курсором: для поставленої вежі — її власне,
     /// для решти клітинок — вежі, вибраної для будівництва.
     /// Де її можна поставити, видно ще й прозорий силует.
     /// </summary>
@@ -14,6 +15,7 @@ namespace Rii.Game.Towers
     {
         private CellHighlighter _highlighter;
         private TowerBuilder _towers;
+        private TowerInspector _inspector;
         private ShapeFactory _shapes;
         private SpriteRenderer _disc;
         private SpriteRenderer _ghost;
@@ -26,10 +28,12 @@ namespace Rii.Game.Towers
         /// <summary>Радіус показаного кола в клітинках.</summary>
         public float Radius => _disc.transform.localScale.x * 0.5f;
 
-        public void Init(CellHighlighter highlighter, TowerBuilder towers, ShapeFactory shapes)
+        public void Init(CellHighlighter highlighter, TowerBuilder towers, TowerInspector inspector,
+            ShapeFactory shapes)
         {
             _highlighter = highlighter;
             _towers = towers;
+            _inspector = inspector;
             _shapes = shapes;
             _disc = SpriteObjects.Create(transform, "Range", shapes.RangeDisc, Palette.Range,
                 SortingOrders.Range, Vector2.zero, 1f);
@@ -43,6 +47,11 @@ namespace Rii.Game.Towers
         {
             _disc.enabled = false;
             _ghost.enabled = false;
+            if (_inspector.Current != null)
+            {
+                ShowDisc(_inspector.Current.Cell, _inspector.Current.Config);
+                return;
+            }
             if (!(_highlighter.HoveredCell is { } cell))
                 return;
 
@@ -54,7 +63,13 @@ namespace Rii.Game.Towers
                 _ghost.enabled = true;
             }
 
-            if (config == null || config.Range <= 0f)
+            if (config != null)
+                ShowDisc(cell, config);
+        }
+
+        private void ShowDisc(Vector2Int cell, TowerConfig config)
+        {
+            if (config.Range <= 0f)
                 return;
 
             var diameter = config.Range * 2f;

@@ -45,6 +45,7 @@ namespace Rii.Game.UI
 
         public UiCanvas Canvas { get; private set; }
         public ShopPanel Shop { get; private set; }
+        public TowerPanel Tower { get; private set; }
         public IntentPanel Intents { get; private set; }
         public HintBar Hint { get; private set; }
         public PauseMenu Pause { get; private set; }
@@ -65,6 +66,9 @@ namespace Rii.Game.UI
             Canvas.Init(camera);
 
             var root = Canvas.transform;
+            // Першою, щоб решта інтерфейсу лежала поверх неї.
+            Tower = _ui.Group(root, "TowerPanel").Stretch().gameObject.AddComponent<TowerPanel>();
+            Tower.Init(_ui, session.Inspector, _wallet, camera);
             BuildSidePanel(root, session);
             BuildTopBar(root);
             BuildBottomBar(root, session, towerShapes);

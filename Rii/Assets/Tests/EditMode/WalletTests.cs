@@ -77,12 +77,29 @@ namespace Rii.Tests.EditMode
         }
 
         [Test]
+        public void Refund_ReturnsGold_LowersSpent_IsNotEarned()
+        {
+            var wallet = new Wallet(300);
+            wallet.TrySpend(100);
+            var reported = 0;
+            wallet.Changed += gold => reported = gold;
+
+            wallet.Refund(70);
+
+            Assert.That(wallet.Gold, Is.EqualTo(270));
+            Assert.That(reported, Is.EqualTo(270));
+            Assert.That(wallet.TotalEarned, Is.Zero);
+            Assert.That(wallet.TotalSpent, Is.EqualTo(30));
+        }
+
+        [Test]
         public void NegativeAmount_Throws()
         {
             var wallet = new Wallet(100);
 
             Assert.Throws<ArgumentOutOfRangeException>(() => new Wallet(-1));
             Assert.Throws<ArgumentOutOfRangeException>(() => wallet.Add(-5));
+            Assert.Throws<ArgumentOutOfRangeException>(() => wallet.Refund(-5));
             Assert.Throws<ArgumentOutOfRangeException>(() => wallet.TrySpend(-5));
             Assert.Throws<ArgumentOutOfRangeException>(() => wallet.CanAfford(-5));
         }

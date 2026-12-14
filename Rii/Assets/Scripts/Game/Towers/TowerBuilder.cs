@@ -82,6 +82,18 @@ namespace Rii.Game.Towers
             return true;
         }
 
+        /// <summary>Прибирає вежу з поля й звільняє клітинку. Золото повертає той, хто викликав.</summary>
+        public void Remove(Tower tower)
+        {
+            if (!_towers.Remove(tower.Cell))
+                throw new InvalidOperationException($"На клітинці {tower.Cell} немає цієї вежі");
+
+            _grid.SetBlocked(tower.Cell, false);
+            // Знищення настане в кінці кадру, а стріляти вежа має перестати вже зараз.
+            tower.gameObject.SetActive(false);
+            Destroy(tower.gameObject);
+        }
+
         private static Tower AddTower(GameObject go, TowerKind kind)
         {
             switch (kind)
