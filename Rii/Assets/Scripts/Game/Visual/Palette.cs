@@ -46,6 +46,8 @@ namespace Rii.Game.Visual
     public static class SortingOrders
     {
         public const int Cells = 0;
+        public const int Heat = 1;
+        public const int HeatNumbers = 2;
         public const int Range = 3;
         public const int Route = 5;
         public const int Markers = 10;
