@@ -28,6 +28,7 @@ namespace Rii.EditorTools
         private const string EnemyAssetPrefix = DataFolder + "/Enemy_";
         private const string WavesAssetPath = DataFolder + "/Waves_Level1.asset";
         private const string DirectorAssetPath = DataFolder + "/Director.asset";
+        private const string VolumeAssetPath = DataFolder + "/Volume_Level1.asset";
         private const string TemplateScenePath = ScenesFolder + "/SampleScene.unity";
 
         // Порядок магазину й клавіш 1–4.
@@ -80,6 +81,7 @@ namespace Rii.EditorTools
 
             SceneParts.CreateCamera(new Vector2(level.Width - 1, level.Height - 1) * 0.5f, level.Height * 0.5f + CameraMargin);
             CreateGlobalLight();
+            BloomBuilder.AddToScene(VolumeAssetPath);
             CreateSession(level, LoadWaves(), LoadDirector(), towers, enemies, UiAssetsBuilder.LoadOrBuild(),
                 ArtLinker.LinkSounds());
             EditorSceneManager.SaveScene(scene, LevelScenePath);

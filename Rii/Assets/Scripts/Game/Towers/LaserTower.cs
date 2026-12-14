@@ -23,7 +23,7 @@ namespace Rii.Game.Towers
         {
             _cooldown = new FireCooldown(Config.ShotsPerSecond);
             _beam = new TimedSprite(SpriteObjects.Create(transform, "Beam", shapes.Square, Palette.Beam,
-                SortingOrders.Beam, Vector2.zero, 1f));
+                SortingOrders.Beam, Vector2.zero, 1f, shapes.Glow));
         }
 
         public override void Tick(float deltaTime)
