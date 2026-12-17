@@ -27,7 +27,7 @@ namespace Rii.EditorTools
         // Найчастіші звуки тихіші, щоб не перекривати музику.
         private static readonly Dictionary<SoundId, float> Volumes = new Dictionary<SoundId, float>
         {
-            [SoundId.Laser] = 0.22f,
+            [SoundId.Laser] = 0.6f,
             [SoundId.Impulse] = 0.55f,
             [SoundId.Lag] = 0.35f,
             [SoundId.Miner] = 0.3f,
